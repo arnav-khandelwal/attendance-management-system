@@ -1,0 +1,184 @@
+/**
+ * SubjectDetails Component
+ * Detailed view of a subject with notes timeline
+ */
+
+import { useMemo } from 'react';
+import ProgressBar from '../common/ProgressBar';
+import { formatDate, getRelativeTime, groupByDate } from '../../utils/dateUtils';
+import { getAttendanceStatus } from '../../utils/attendanceCalculator';
+
+function SubjectDetails({
+  subject,
+  records = [],
+  onBack
+}) {
+  const {
+    name,
+    semester,
+    required_percentage = 85,
+    class_types = []
+  } = subject || {};
+
+  // Calculate stats
+  const stats = useMemo(() => {
+    const attended = records.filter(r => r.is_present).length;
+    const total = records.length;
+    const percentage = total > 0 ? (attended / total) * 100 : 0;
+    return { attended, total, percentage };
+  }, [records]);
+
+  // Group records by date for timeline
+  const groupedRecords = useMemo(() => {
+    return groupByDate(records, 'date', 'day');
+  }, [records]);
+
+  // Get records with notes
+  const recordsWithNotes = useMemo(() => {
+    return records.filter(r => r.notes && r.notes.trim());
+  }, [records]);
+
+  const status = getAttendanceStatus(stats.percentage, required_percentage);
+
+  return (
+    <div className="subject-details">
+      {/* Header */}
+      <div className="subject-page__header">
+        <div>
+          <button 
+            onClick={onBack} 
+            className="btn btn--ghost"
+            style={{ marginBottom: '0.5rem' }}
+          >
+            ← Back to Dashboard
+          </button>
+          <h1>{name}</h1>
+          <div className="subject-page__meta">
+            <span>📚 Semester {semester}</span>
+            <span>🎯 Required: {required_percentage}%</span>
+            <span>📋 {class_types.join(', ')}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Stats */}
+      <div className="dashboard__stats" style={{ marginBottom: '2rem' }}>
+        <div className="stat-card">
+          <div className={`stat-card__icon stat-card__icon--${status === 'good' ? 'success' : status === 'warning' ? 'warning' : 'danger'}`}>
+            📊
+          </div>
+          <div className="stat-card__value">{stats.percentage.toFixed(1)}%</div>
+          <div className="stat-card__label">Current Attendance</div>
+        </div>
+        
+        <div className="stat-card">
+          <div className="stat-card__icon stat-card__icon--success">✓</div>
+          <div className="stat-card__value">{stats.attended}</div>
+          <div className="stat-card__label">Classes Attended</div>
+        </div>
+        
+        <div className="stat-card">
+          <div className="stat-card__icon stat-card__icon--danger">✕</div>
+          <div className="stat-card__value">{stats.total - stats.attended}</div>
+          <div className="stat-card__label">Classes Missed</div>
+        </div>
+        
+        <div className="stat-card">
+          <div className="stat-card__icon stat-card__icon--primary">📝</div>
+          <div className="stat-card__value">{recordsWithNotes.length}</div>
+          <div className="stat-card__label">Notes Added</div>
+        </div>
+      </div>
+
+      {/* Progress towards requirement */}
+      <div style={{ marginBottom: '2rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+          <span>Progress to {required_percentage}%</span>
+          <span style={{ 
+            color: status === 'good' ? 'var(--color-success)' : 'var(--color-warning)'
+          }}>
+            {stats.percentage.toFixed(1)}% / {required_percentage}%
+          </span>
+        </div>
+        <ProgressBar
+          value={stats.percentage}
+          max={required_percentage}
+          size="lg"
+          variant={status === 'good' ? 'success' : status === 'warning' ? 'warning' : 'danger'}
+        />
+      </div>
+
+      {/* Notes Timeline */}
+      {recordsWithNotes.length > 0 && (
+        <div className="dashboard__timeline">
+          <h3>📝 Notes Timeline</h3>
+          <div className="timeline">
+            {recordsWithNotes.map(record => (
+              <div 
+                key={record.id} 
+                className={`timeline__item timeline__item--${record.is_present ? 'present' : 'absent'}`}
+              >
+                <div className="timeline__date">
+                  {formatDate(record.date, 'long')} • {getRelativeTime(record.date)}
+                </div>
+                <div className="timeline__content">
+                  <div className="subject">{record.class_type}</div>
+                  <div className="type">
+                    {record.is_present ? '✓ Present' : '✕ Absent'}
+                  </div>
+                  <div className="notes">{record.notes}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* All Records by Date */}
+      <div className="dashboard__timeline" style={{ marginTop: '2rem' }}>
+        <h3>📅 Attendance History</h3>
+        {Object.keys(groupedRecords).length > 0 ? (
+          <div className="timeline">
+            {Object.entries(groupedRecords).slice(0, 20).map(([date, dayRecords]) => (
+              <div key={date} className="timeline__item">
+                <div className="timeline__date">
+                  {formatDate(date, 'long')}
+                </div>
+                <div className="timeline__content">
+                  {dayRecords.map(record => (
+                    <div 
+                      key={record.id}
+                      style={{ 
+                        display: 'flex', 
+                        justifyContent: 'space-between',
+                        padding: '0.25rem 0',
+                        borderBottom: '1px solid var(--border-color-light)'
+                      }}
+                    >
+                      <span>{record.class_type}</span>
+                      <span style={{ 
+                        color: record.is_present ? 'var(--color-success)' : 'var(--color-danger)'
+                      }}>
+                        {record.is_present ? '✓ Present' : '✕ Absent'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <div className="empty-state__icon">📋</div>
+            <div className="empty-state__title">No Records Yet</div>
+            <div className="empty-state__description">
+              Start marking attendance to see history here.
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default SubjectDetails;
