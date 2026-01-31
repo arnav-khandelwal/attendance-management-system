@@ -5,6 +5,13 @@
 
 import { supabase, getCurrentUser } from './supabase';
 
+// Helper to normalize attendance status
+// Returns 'present' | 'absent' | 'cancelled'
+function getRecordStatus(record) {
+  if (record.status) return record.status;
+  return record.is_present ? 'present' : 'absent';
+}
+
 // =============================================
 // SUBJECT OPERATIONS
 // =============================================
@@ -166,9 +173,9 @@ export async function getAttendance(filters = {}) {
  */
 export async function getSubjectAttendance(subjectId) {
   const records = await getAttendance({ subjectId });
-  
-  const attended = records.filter(r => r.is_present).length;
-  const total = records.length;
+  const effectiveRecords = records.filter(r => getRecordStatus(r) !== 'cancelled');
+  const attended = effectiveRecords.filter(r => getRecordStatus(r) === 'present').length;
+  const total = effectiveRecords.length;
   const percentage = total > 0 ? Math.round((attended / total) * 100 * 100) / 100 : 0;
   
   return {
@@ -187,6 +194,7 @@ export async function getSubjectAttendance(subjectId) {
 export async function createAttendance(attendance) {
   const user = getCurrentUser();
   if (!user) throw new Error('Not authenticated');
+  const status = attendance.status || (attendance.is_present ? 'present' : 'absent');
   
   const { data, error } = await supabase
     .from('attendance')
@@ -194,7 +202,9 @@ export async function createAttendance(attendance) {
       user_id: user.id,
       subject_id: attendance.subject_id,
       date: attendance.date,
-      is_present: attendance.is_present,
+      status,
+      // Keep is_present for backward compatibility; cancelled stored as false
+      is_present: status === 'present',
       class_type: attendance.class_type || 'Lecture',
       notes: attendance.notes || null
     })
@@ -212,10 +222,16 @@ export async function createAttendance(attendance) {
  * @returns {Promise<Object>}
  */
 export async function updateAttendance(id, updates) {
+  // Normalize status and is_present if status is provided
+  const normalizedUpdates = { ...updates };
+  if (updates.status) {
+    normalizedUpdates.is_present = updates.status === 'present';
+  }
+  
   const { data, error } = await supabase
     .from('attendance')
     .update({
-      ...updates,
+      ...normalizedUpdates,
       updated_at: new Date().toISOString()
     })
     .eq('id', id)
@@ -255,10 +271,10 @@ export async function getSubjectsWithStats(semester = null) {
   
   return subjects.map(subject => {
     const subjectRecords = allAttendance.filter(
-      a => a.subject_id === subject.id
+      a => a.subject_id === subject.id && getRecordStatus(a) !== 'cancelled'
     );
     
-    const attended = subjectRecords.filter(r => r.is_present).length;
+    const attended = subjectRecords.filter(r => getRecordStatus(r) === 'present').length;
     const total = subjectRecords.length;
     const percentage = total > 0 ? Math.round((attended / total) * 100 * 100) / 100 : 0;
     
@@ -280,8 +296,9 @@ export async function getOverallStats() {
   const allAttendance = await getAttendance();
   
   const totalSubjects = subjects.length;
-  const totalAttended = allAttendance.filter(r => r.is_present).length;
-  const totalClasses = allAttendance.length;
+  const effectiveRecords = allAttendance.filter(r => getRecordStatus(r) !== 'cancelled');
+  const totalAttended = effectiveRecords.filter(r => getRecordStatus(r) === 'present').length;
+  const totalClasses = effectiveRecords.length;
   const overallPercentage = totalClasses > 0 
     ? Math.round((totalAttended / totalClasses) * 100 * 100) / 100 
     : 0;
@@ -345,7 +362,11 @@ export async function exportToCSV(subjectId = null) {
     r.date,
     r.subjects?.name || 'Unknown',
     r.class_type,
-    r.is_present ? 'Present' : 'Absent',
+    getRecordStatus(r) === 'cancelled'
+      ? 'Cancelled'
+      : getRecordStatus(r) === 'present'
+      ? 'Present'
+      : 'Absent',
     r.notes || ''
   ]);
   

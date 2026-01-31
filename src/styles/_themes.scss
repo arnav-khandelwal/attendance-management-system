@@ -168,3 +168,161 @@
   
   --shadow-color: rgba(0, 0, 0, 0.3);
 }
+
+// Pink Blue Theme (Candy)
+[data-theme="candy"] {
+  --color-primary: #ec4899;
+  --color-primary-light: #f472b6;
+  --color-primary-dark: #db2777;
+  --color-primary-rgb: 236, 72, 153;
+  
+  --color-secondary: #60a5fa;
+  --color-secondary-light: #93c5fd;
+  --color-secondary-dark: #3b82f6;
+  --color-secondary-rgb: 96, 165, 250;
+  
+  --color-accent: #a855f7;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f43f5e;
+  
+  --bg-primary: #fdf2f8;
+  --bg-secondary: #fce7f3;
+  --bg-tertiary: #fbcfe8;
+  --bg-card: #ffffff;
+  --bg-hover: rgba(236, 72, 153, 0.08);
+  
+  --text-primary: #831843;
+  --text-secondary: #9d174d;
+  --text-muted: #a3a3a3;
+  
+  --border-color: #f9a8d4;
+  --border-color-light: #fbcfe8;
+  --border-color-dark: #f472b6;
+  
+  --input-bg: #ffffff;
+  --input-border: #f9a8d4;
+  --input-focus-border: #ec4899;
+  --input-placeholder: #d4d4d4;
+  
+  --shadow-color: rgba(236, 72, 153, 0.1);
+}
+
+// Aurora Theme (Purple + Teal gradient feel)
+[data-theme="aurora"] {
+  --color-primary: #8b5cf6;
+  --color-primary-light: #a78bfa;
+  --color-primary-dark: #7c3aed;
+  --color-primary-rgb: 139, 92, 246;
+  
+  --color-secondary: #14b8a6;
+  --color-secondary-light: #2dd4bf;
+  --color-secondary-dark: #0d9488;
+  --color-secondary-rgb: 20, 184, 166;
+  
+  --color-accent: #f472b6;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f43f5e;
+  
+  --bg-primary: #faf5ff;
+  --bg-secondary: #f3e8ff;
+  --bg-tertiary: #e9d5ff;
+  --bg-card: #ffffff;
+  --bg-hover: rgba(139, 92, 246, 0.08);
+  
+  --text-primary: #4c1d95;
+  --text-secondary: #6d28d9;
+  --text-muted: #9ca3af;
+  
+  --border-color: #c4b5fd;
+  --border-color-light: #ddd6fe;
+  --border-color-dark: #a78bfa;
+  
+  --input-bg: #ffffff;
+  --input-border: #c4b5fd;
+  --input-focus-border: #8b5cf6;
+  --input-placeholder: #d4d4d4;
+  
+  --shadow-color: rgba(139, 92, 246, 0.1);
+}
+
+// Midnight Theme (Deep dark with vibrant accents)
+[data-theme="midnight"] {
+  --color-primary: #38bdf8;
+  --color-primary-light: #7dd3fc;
+  --color-primary-dark: #0ea5e9;
+  --color-primary-rgb: 56, 189, 248;
+  
+  --color-secondary: #c084fc;
+  --color-secondary-light: #d8b4fe;
+  --color-secondary-dark: #a855f7;
+  --color-secondary-rgb: 192, 132, 252;
+  
+  --color-accent: #f472b6;
+  --color-success: #4ade80;
+  --color-warning: #facc15;
+  --color-danger: #fb7185;
+  
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-tertiary: #334155;
+  --bg-card: #1e293b;
+  --bg-hover: rgba(56, 189, 248, 0.12);
+  
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-light: #64748b;
+  --text-inverse: #0f172a;
+  
+  --border-color: #334155;
+  --border-color-light: #1e293b;
+  --border-color-dark: #475569;
+  
+  --input-bg: #1e293b;
+  --input-border: #475569;
+  --input-focus-border: #38bdf8;
+  --input-placeholder: #64748b;
+  
+  --shadow-color: rgba(0, 0, 0, 0.4);
+}
+
+// Rose Garden Theme
+[data-theme="rose"] {
+  --color-primary: #e11d48;
+  --color-primary-light: #fb7185;
+  --color-primary-dark: #be123c;
+  --color-primary-rgb: 225, 29, 72;
+  
+  --color-secondary: #fda4af;
+  --color-secondary-light: #fecdd3;
+  --color-secondary-dark: #fb7185;
+  --color-secondary-rgb: 253, 164, 175;
+  
+  --color-accent: #f59e0b;
+  --color-success: #22c55e;
+  --color-warning: #eab308;
+  --color-danger: #dc2626;
+  
+  --bg-primary: #fff1f2;
+  --bg-secondary: #ffe4e6;
+  --bg-tertiary: #fecdd3;
+  --bg-card: #ffffff;
+  --bg-hover: rgba(225, 29, 72, 0.08);
+  
+  --text-primary: #881337;
+  --text-secondary: #9f1239;
+  --text-muted: #a1a1aa;
+  
+  --border-color: #fda4af;
+  --border-color-light: #fecdd3;
+  --border-color-dark: #fb7185;
+  
+  --input-bg: #ffffff;
+  --input-border: #fda4af;
+  --input-focus-border: #e11d48;
+  --input-placeholder: #d4d4d8;
+  
+  --shadow-color: rgba(225, 29, 72, 0.1);
+}

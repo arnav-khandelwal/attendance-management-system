@@ -251,6 +251,50 @@
       font-size: $font-size-sm;
     }
   }
+  
+  &__subjects {
+    margin-top: $spacing-4;
+    padding-top: $spacing-4;
+    border-top: 1px solid var(--border-color);
+    flex: 1;
+    overflow-y: auto;
+    max-height: 300px;
+  }
+  
+  &__section-title {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: $spacing-2;
+  }
+  
+  &__subject-list {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-1;
+  }
+  
+  &__link--subject {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    padding: $spacing-2 $spacing-3;
+    font-size: $font-size-sm;
+    
+    &:hover {
+      background: var(--bg-hover);
+    }
+    
+    .sidebar__subject-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
 }
 
 // ==============================================
@@ -973,6 +1017,11 @@
       background: rgba(220, 53, 69, 0.15);
       color: var(--color-danger);
     }
+    
+    &--cancelled {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--color-warning);
+    }
   }
   
   &__notes {
@@ -1338,9 +1387,11 @@
   &__status-toggle {
     display: flex;
     gap: $spacing-2;
+    flex-wrap: wrap;
     
     button {
       flex: 1;
+      min-width: 90px;
       @include button-base;
       background: var(--bg-secondary);
       color: var(--text-secondary);
@@ -1362,6 +1413,11 @@
         &.absent {
           background: rgba(220, 53, 69, 0.15);
           color: var(--color-danger);
+        }
+        
+        &.cancelled {
+          background: rgba(251, 191, 36, 0.15);
+          color: var(--color-warning);
         }
       }
     }

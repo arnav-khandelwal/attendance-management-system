@@ -7,11 +7,11 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   FiBook, FiPieChart, FiCheck, FiAlertTriangle, 
-  FiPlus, FiLogOut, FiCalendar, FiTrendingUp
+  FiPlus, FiLogOut, FiTrendingUp
 } from 'react-icons/fi';
 import useAuth from '../hooks/useAuth';
 import useTheme from '../hooks/useTheme';
-import { useAttendance, useRecentAttendance } from '../hooks/useAttendance';
+import { useAttendance } from '../hooks/useAttendance';
 import SubjectCard from '../components/subjects/SubjectCard';
 import SubjectForm from '../components/subjects/SubjectForm';
 import Modal, { ConfirmModal } from '../components/common/Modal';
@@ -37,8 +37,6 @@ function Dashboard() {
     removeSubject,
     refresh
   } = useAttendance();
-  
-  const { records: recentRecords } = useRecentAttendance(10);
   
   // Modal states
   const [showAddModal, setShowAddModal] = useState(false);
@@ -150,6 +148,26 @@ function Dashboard() {
               Dashboard
             </a>
           </nav>
+          
+          {/* Subjects List */}
+          {subjects.length > 0 && (
+            <div className="sidebar__subjects">
+              <h4 className="sidebar__section-title">Subjects</h4>
+              <div className="sidebar__subject-list">
+                {subjects.map(subject => (
+                  <button
+                    key={subject.id}
+                    type="button"
+                    className="sidebar__link sidebar__link--subject"
+                    onClick={() => handleSubjectClick(subject.id)}
+                  >
+                    <span className="icon"><FiBook /></span>
+                    <span className="sidebar__subject-name">{subject.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           
           {/* Semester Filter */}
           <div className="sidebar__semester-filter">
@@ -302,34 +320,6 @@ function Dashboard() {
                 </div>
               )}
             </div>
-            
-            {/* Recent Activity Timeline */}
-            {recentRecords.length > 0 && (
-              <div className="dashboard__timeline">
-                <h3><FiCalendar /> Recent Activity</h3>
-                <div className="timeline">
-                  {recentRecords.map(record => (
-                    <div 
-                      key={record.id} 
-                      className={`timeline__item timeline__item--${record.is_present ? 'present' : 'absent'}`}
-                    >
-                      <div className="timeline__date">
-                        {formatDate(record.date, 'short')} • {getRelativeTime(record.date)}
-                      </div>
-                      <div className="timeline__content">
-                        <div className="subject">{record.subjects?.name || 'Unknown Subject'}</div>
-                        <div className="type">
-                          {record.class_type} • {record.is_present ? <><FiCheck /> Present</> : 'Absent'}
-                        </div>
-                        {record.notes && (
-                          <div className="notes">{record.notes}</div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </main>
       </div>

@@ -10,10 +10,14 @@ const DEFAULT_THEME = 'default';
 
 const AVAILABLE_THEMES = [
   { id: 'default', name: 'Default', description: 'Soft yellow & calm blue' },
+  { id: 'candy', name: 'Candy', description: 'Pink & blue vibes' },
+  { id: 'rose', name: 'Rose Garden', description: 'Elegant rose tones' },
+  { id: 'aurora', name: 'Aurora', description: 'Purple & teal magic' },
   { id: 'ocean', name: 'Ocean', description: 'Cool blue tones' },
   { id: 'sunset', name: 'Sunset', description: 'Warm orange & yellow' },
   { id: 'forest', name: 'Forest', description: 'Natural green tones' },
-  { id: 'dark', name: 'Dark', description: 'Dark mode' }
+  { id: 'dark', name: 'Dark', description: 'Classic dark mode' },
+  { id: 'midnight', name: 'Midnight', description: 'Deep dark with neon accents' }
 ];
 
 export function useTheme() {

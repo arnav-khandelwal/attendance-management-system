@@ -27,6 +27,7 @@ function AttendanceStats({
 }) {
   const [targetPercentage, setTargetPercentage] = useState(requiredPercentage);
   const [missCount, setMissCount] = useState(1);
+  const [selectedType, setSelectedType] = useState('overall'); // 'overall' or class type name
 
   // Calculate current percentage
   const percentage = useMemo(() => 
@@ -62,6 +63,41 @@ function AttendanceStats({
   const classesNeededAfterMiss = useMemo(
     () => calculateClassesNeeded(attended, total + missCount, targetPercentage),
     [attended, total, missCount, targetPercentage]
+  );
+
+  // Get stats for selected type (for per-type calculator)
+  const selectedStats = useMemo(() => {
+    if (selectedType === 'overall') {
+      return { attended, total, percentage };
+    }
+    const typeStats = byClassType[selectedType];
+    if (!typeStats) return { attended, total, percentage };
+    return {
+      attended: typeStats.attended,
+      total: typeStats.total,
+      percentage: typeStats.percentage
+    };
+  }, [selectedType, byClassType, attended, total, percentage]);
+
+  // Calculate per-type metrics
+  const typeClassesNeeded = useMemo(() =>
+    calculateClassesNeeded(selectedStats.attended, selectedStats.total, targetPercentage),
+    [selectedStats, targetPercentage]
+  );
+
+  const typeCanMiss = useMemo(() =>
+    calculateClassesCanMiss(selectedStats.attended, selectedStats.total, targetPercentage),
+    [selectedStats, targetPercentage]
+  );
+
+  const typeMissImpact = useMemo(() =>
+    calculateMissImpact(selectedStats.attended, selectedStats.total, missCount),
+    [selectedStats, missCount]
+  );
+
+  const typeClassesNeededAfterMiss = useMemo(
+    () => calculateClassesNeeded(selectedStats.attended, selectedStats.total + missCount, targetPercentage),
+    [selectedStats, missCount, targetPercentage]
   );
 
   return (
@@ -139,6 +175,36 @@ function AttendanceStats({
         <div className="attendance-stats__calculator">
           <h4><FiTrendingUp /> Attendance Calculator</h4>
           
+          {/* Type Selector */}
+          {Object.keys(byClassType).length > 0 && (
+            <div className="calc-input" style={{ marginBottom: '1rem' }}>
+              <span>Calculate for:</span>
+              <select
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
+                style={{ marginLeft: '0.5rem', padding: '0.25rem 0.5rem', borderRadius: '4px' }}
+              >
+                <option value="overall">Overall (Combined)</option>
+                {Object.keys(byClassType).map(type => (
+                  <option key={type} value={type}>{type}</option>
+                ))}
+              </select>
+            </div>
+          )}
+          
+          {/* Show selected type stats */}
+          {selectedType !== 'overall' && (
+            <div style={{ 
+              marginBottom: '1rem', 
+              padding: '0.75rem', 
+              background: 'var(--bg-secondary)', 
+              borderRadius: '8px' 
+            }}>
+              <strong>{selectedType}</strong>: {selectedStats.percentage.toFixed(1)}% 
+              ({selectedStats.attended}/{selectedStats.total} classes)
+            </div>
+          )}
+          
           {/* Target Percentage Input */}
           <div className="calc-input">
             <span>Target:</span>
@@ -153,22 +219,22 @@ function AttendanceStats({
           </div>
           
           <div className="calc-result">
-            {classesNeeded.alreadyMet ? (
-              <p><FiCheck /> {classesNeeded.message}</p>
+            {typeClassesNeeded.alreadyMet ? (
+              <p><FiCheck /> {typeClassesNeeded.message}</p>
             ) : (
               <p>
-                <FiTrendingUp /> You need to attend <strong>{classesNeeded.classesNeeded}</strong> more 
-                consecutive classes to reach {targetPercentage}%.
+                <FiTrendingUp /> You need to attend <strong>{typeClassesNeeded.classesNeeded}</strong> more 
+                consecutive {selectedType !== 'overall' ? selectedType.toLowerCase() + ' ' : ''}classes to reach {targetPercentage}%.
               </p>
             )}
           </div>
           
           <div className="calc-result" style={{ marginTop: '0.5rem' }}>
-            {canMiss.isBelow ? (
-              <p><FiAlertTriangle /> {canMiss.message}</p>
-            ) : canMiss.canMiss > 0 ? (
+            {typeCanMiss.isBelow ? (
+              <p><FiAlertTriangle /> {typeCanMiss.message}</p>
+            ) : typeCanMiss.canMiss > 0 ? (
               <p>
-                <FiTarget /> You can miss up to <strong>{canMiss.canMiss}</strong> classes 
+                <FiTarget /> You can miss up to <strong>{typeCanMiss.canMiss}</strong> {selectedType !== 'overall' ? selectedType.toLowerCase() + ' ' : ''}classes 
                 and still stay at/above {targetPercentage}%.
               </p>
             ) : (
@@ -186,24 +252,24 @@ function AttendanceStats({
               onChange={(e) => setMissCount(Math.max(0, Number(e.target.value)))}
               max={50}
             />
-            <span>classes:</span>
+            <span>{selectedType !== 'overall' ? selectedType.toLowerCase() + ' ' : ''}classes:</span>
           </div>
           <div className="calc-result">
             <p>
-              Attendance will drop from <strong>{missImpact.currentPercentage.toFixed(1)}%</strong> to{' '}
-              <strong style={{ color: 'var(--color-danger)' }}>{missImpact.newPercentage.toFixed(1)}%</strong>
-              {' '}(−{missImpact.percentageDrop.toFixed(1)}%)
+              Attendance will drop from <strong>{typeMissImpact.currentPercentage.toFixed(1)}%</strong> to{' '}
+              <strong style={{ color: 'var(--color-danger)' }}>{typeMissImpact.newPercentage.toFixed(1)}%</strong>
+              {' '}(−{typeMissImpact.percentageDrop.toFixed(1)}%)
             </p>
           </div>
           <div className="calc-result" style={{ marginTop: '0.5rem' }}>
-            {classesNeededAfterMiss.alreadyMet ? (
+            {typeClassesNeededAfterMiss.alreadyMet ? (
               <p>
                 Even after missing <strong>{missCount}</strong> classes, you'll still be at or above {targetPercentage}% attendance.
               </p>
             ) : (
               <p>
                 To reach {targetPercentage}% after missing <strong>{missCount}</strong> classes, you would need to attend{' '}
-                <strong>{classesNeededAfterMiss.classesNeeded}</strong> more consecutive classes.
+                <strong>{typeClassesNeededAfterMiss.classesNeeded}</strong> more consecutive classes.
               </p>
             )}
           </div>

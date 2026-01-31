@@ -5,13 +5,19 @@
 
 import { useState, useMemo } from 'react';
 import { 
-  FiDownload, FiEdit2, FiTrash2, FiCheck, FiX, 
+  FiDownload, FiEdit2, FiTrash2, FiCheck, FiX, FiPause,
   FiChevronLeft, FiChevronRight, FiList 
 } from 'react-icons/fi';
 import Button from '../common/Button';
 import Modal, { ConfirmModal } from '../common/Modal';
 import AttendanceForm from './AttendanceForm';
-import { formatDate, getRelativeTime } from '../../utils/dateUtils';
+import { formatDate, getRelativeTime, getDayName } from '../../utils/dateUtils';
+
+// Helper to normalize record status
+function getRecordStatus(record) {
+  if (record.status) return record.status;
+  return record.is_present ? 'present' : 'absent';
+}
 
 function AttendanceList({
   records = [],
@@ -42,10 +48,8 @@ function AttendanceList({
     }
     
     // Filter by status
-    if (filters.status === 'present') {
-      result = result.filter(r => r.is_present);
-    } else if (filters.status === 'absent') {
-      result = result.filter(r => !r.is_present);
+    if (filters.status) {
+      result = result.filter(r => getRecordStatus(r) === filters.status);
     }
     
     // Filter by date range
@@ -125,6 +129,7 @@ function AttendanceList({
           <option value="">All Status</option>
           <option value="present">Present</option>
           <option value="absent">Absent</option>
+          <option value="cancelled">Cancelled</option>
         </select>
         
         <select
@@ -145,6 +150,7 @@ function AttendanceList({
               <thead>
                 <tr>
                   <th>Date</th>
+                  <th>Day</th>
                   <th>Type</th>
                   <th>Status</th>
                   <th>Notes</th>
@@ -163,10 +169,17 @@ function AttendanceList({
                         </small>
                       </div>
                     </td>
+                    <td>
+                      <span style={{ color: 'var(--text-secondary)' }}>
+                        {getDayName(record.date)}
+                      </span>
+                    </td>
                     <td>{record.class_type}</td>
                     <td>
-                      <span className={`attendance-list__status attendance-list__status--${record.is_present ? 'present' : 'absent'}`}>
-                        {record.is_present ? <><FiCheck /> Present</> : <><FiX /> Absent</>}
+                      <span className={`attendance-list__status attendance-list__status--${getRecordStatus(record)}`}>
+                        {getRecordStatus(record) === 'present' && <><FiCheck /> Present</>}
+                        {getRecordStatus(record) === 'absent' && <><FiX /> Absent</>}
+                        {getRecordStatus(record) === 'cancelled' && <><FiPause /> Cancelled</>}
                       </span>
                     </td>
                     <td>

@@ -17,6 +17,8 @@ function AttendanceForm({
 }) {
   const [formData, setFormData] = useState({
     date: getToday(),
+    // status: 'present' | 'absent' | 'cancelled'
+    status: 'present',
     is_present: true,
     class_type: classTypes[0] || 'Lecture',
     notes: ''
@@ -25,8 +27,12 @@ function AttendanceForm({
   // Populate form if editing
   useEffect(() => {
     if (initialData) {
+      const derivedStatus = initialData.status
+        ? initialData.status
+        : (initialData.is_present ? 'present' : 'absent');
       setFormData({
         date: initialData.date || getToday(),
+        status: derivedStatus,
         is_present: initialData.is_present ?? true,
         class_type: initialData.class_type || classTypes[0] || 'Lecture',
         notes: initialData.notes || ''
@@ -39,8 +45,13 @@ function AttendanceForm({
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleStatusChange = (isPresent) => {
-    setFormData(prev => ({ ...prev, is_present: isPresent }));
+  const handleStatusChange = (status) => {
+    setFormData(prev => ({
+      ...prev,
+      status,
+      // Set is_present to false for both absent and cancelled to satisfy NOT NULL constraint
+      is_present: status === 'present'
+    }));
   };
 
   const handleSubmit = (e) => {
@@ -101,17 +112,24 @@ function AttendanceForm({
         <div className="attendance-form__status-toggle">
           <button
             type="button"
-            className={`present ${formData.is_present ? 'active' : ''}`}
-            onClick={() => handleStatusChange(true)}
+            className={`present ${formData.status === 'present' ? 'active' : ''}`}
+            onClick={() => handleStatusChange('present')}
           >
             ✓ Present
           </button>
           <button
             type="button"
-            className={`absent ${!formData.is_present ? 'active' : ''}`}
-            onClick={() => handleStatusChange(false)}
+            className={`absent ${formData.status === 'absent' ? 'active' : ''}`}
+            onClick={() => handleStatusChange('absent')}
           >
             ✕ Absent
+          </button>
+          <button
+            type="button"
+            className={`cancelled ${formData.status === 'cancelled' ? 'active' : ''}`}
+            onClick={() => handleStatusChange('cancelled')}
+          >
+            ⏸ Cancelled
           </button>
         </div>
       </div>

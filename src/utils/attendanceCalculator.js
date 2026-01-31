@@ -4,6 +4,13 @@
  * required classes, and impact analysis.
  */
 
+// Helper to normalize record status
+// Returns 'present' | 'absent' | 'cancelled'
+function getRecordStatus(record) {
+  if (record.status) return record.status;
+  return record.is_present ? 'present' : 'absent';
+}
+
 /**
  * Calculate attendance percentage
  * @param {number} attended - Number of classes attended
@@ -153,8 +160,15 @@ export function calculateStreaks(records) {
     return { currentStreak: 0, maxStreak: 0 };
   }
   
+  // Filter out cancelled classes
+  const effectiveRecords = records.filter(r => getRecordStatus(r) !== 'cancelled');
+  
+  if (effectiveRecords.length === 0) {
+    return { currentStreak: 0, maxStreak: 0 };
+  }
+  
   // Sort by date descending (newest first) to calculate current streak
-  const sortedRecords = [...records].sort((a, b) => 
+  const sortedRecords = [...effectiveRecords].sort((a, b) => 
     new Date(b.date) - new Date(a.date)
   );
   
@@ -164,7 +178,7 @@ export function calculateStreaks(records) {
   
   // Calculate current streak (from most recent)
   for (const record of sortedRecords) {
-    if (record.is_present) {
+    if (getRecordStatus(record) === 'present') {
       currentStreak++;
     } else {
       break;
@@ -173,7 +187,7 @@ export function calculateStreaks(records) {
   
   // Calculate max streak
   for (const record of sortedRecords.reverse()) {
-    if (record.is_present) {
+    if (getRecordStatus(record) === 'present') {
       tempStreak++;
       maxStreak = Math.max(maxStreak, tempStreak);
     } else {
@@ -193,6 +207,9 @@ export function calculateByClassType(records) {
   const byType = {};
   
   for (const record of records) {
+    // Skip cancelled classes
+    if (getRecordStatus(record) === 'cancelled') continue;
+    
     const type = record.class_type || 'Unknown';
     
     if (!byType[type]) {
@@ -200,7 +217,7 @@ export function calculateByClassType(records) {
     }
     
     byType[type].total++;
-    if (record.is_present) {
+    if (getRecordStatus(record) === 'present') {
       byType[type].attended++;
     }
   }
@@ -275,8 +292,10 @@ export function getLowAttendanceSubjects(subjects, threshold = 85) {
 export function generateAttendanceSummary(subject, records) {
   const byType = calculateByClassType(records);
   const streaks = calculateStreaks(records);
-  const totalAttended = records.filter(r => r.is_present).length;
-  const totalClasses = records.length;
+  // Filter out cancelled for totals
+  const effectiveRecords = records.filter(r => getRecordStatus(r) !== 'cancelled');
+  const totalAttended = effectiveRecords.filter(r => getRecordStatus(r) === 'present').length;
+  const totalClasses = effectiveRecords.length;
   const percentage = calculatePercentage(totalAttended, totalClasses);
   
   return {

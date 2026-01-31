@@ -63,6 +63,12 @@ function SubjectPage() {
     }
   }, [id]);
 
+  // Helper to get record status
+  const getRecordStatus = (record) => {
+    if (record.status) return record.status;
+    return record.is_present ? 'present' : 'absent';
+  };
+
   // Calculate additional stats
   const extendedStats = useMemo(() => {
     if (!attendance || attendance.length === 0) {
@@ -75,8 +81,10 @@ function SubjectPage() {
       };
     }
     
-    const attended = attendance.filter(r => r.is_present).length;
-    const total = attendance.length;
+    // Filter out cancelled classes for calculations
+    const effectiveRecords = attendance.filter(r => getRecordStatus(r) !== 'cancelled');
+    const attended = effectiveRecords.filter(r => getRecordStatus(r) === 'present').length;
+    const total = effectiveRecords.length;
     const percentage = total > 0 ? (attended / total) * 100 : 0;
     
     return {

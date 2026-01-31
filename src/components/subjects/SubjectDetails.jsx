@@ -6,12 +6,18 @@
 import { useMemo } from 'react';
 import { 
   FiArrowLeft, FiBook, FiTarget, FiList, FiPieChart, 
-  FiCheck, FiX, FiEdit3, FiCalendar, FiClipboard 
+  FiCheck, FiX, FiPause, FiEdit3, FiCalendar, FiClipboard 
 } from 'react-icons/fi';
 import ProgressBar from '../common/ProgressBar';
 import Button from '../common/Button';
 import { formatDate, getRelativeTime, groupByDate } from '../../utils/dateUtils';
 import { getAttendanceStatus } from '../../utils/attendanceCalculator';
+
+// Helper to normalize record status
+function getRecordStatus(record) {
+  if (record.status) return record.status;
+  return record.is_present ? 'present' : 'absent';
+}
 
 function SubjectDetails({
   subject,
@@ -25,10 +31,11 @@ function SubjectDetails({
     class_types = []
   } = subject || {};
 
-  // Calculate stats
+  // Calculate stats (excluding cancelled)
   const stats = useMemo(() => {
-    const attended = records.filter(r => r.is_present).length;
-    const total = records.length;
+    const effectiveRecords = records.filter(r => getRecordStatus(r) !== 'cancelled');
+    const attended = effectiveRecords.filter(r => getRecordStatus(r) === 'present').length;
+    const total = effectiveRecords.length;
     const percentage = total > 0 ? (attended / total) * 100 : 0;
     return { attended, total, percentage };
   }, [records]);
@@ -121,7 +128,7 @@ function SubjectDetails({
             {recordsWithNotes.map(record => (
               <div 
                 key={record.id} 
-                className={`timeline__item timeline__item--${record.is_present ? 'present' : 'absent'}`}
+                className={`timeline__item timeline__item--${getRecordStatus(record)}`}
               >
                 <div className="timeline__date">
                   {formatDate(record.date, 'long')} • {getRelativeTime(record.date)}
@@ -129,7 +136,9 @@ function SubjectDetails({
                 <div className="timeline__content">
                   <div className="subject">{record.class_type}</div>
                   <div className="type">
-                    {record.is_present ? <><FiCheck /> Present</> : <><FiX /> Absent</>}
+                    {getRecordStatus(record) === 'present' && <><FiCheck /> Present</>}
+                    {getRecordStatus(record) === 'absent' && <><FiX /> Absent</>}
+                    {getRecordStatus(record) === 'cancelled' && <><FiPause /> Cancelled</>}
                   </div>
                   <div className="notes">{record.notes}</div>
                 </div>
@@ -162,9 +171,15 @@ function SubjectDetails({
                     >
                       <span>{record.class_type}</span>
                       <span style={{ 
-                        color: record.is_present ? 'var(--color-success)' : 'var(--color-danger)'
+                        color: getRecordStatus(record) === 'present' 
+                          ? 'var(--color-success)' 
+                          : getRecordStatus(record) === 'cancelled'
+                          ? 'var(--color-warning)'
+                          : 'var(--color-danger)'
                       }}>
-                        {record.is_present ? <><FiCheck /> Present</> : <><FiX /> Absent</>}
+                        {getRecordStatus(record) === 'present' && <><FiCheck /> Present</>}
+                        {getRecordStatus(record) === 'absent' && <><FiX /> Absent</>}
+                        {getRecordStatus(record) === 'cancelled' && <><FiPause /> Cancelled</>}
                       </span>
                     </div>
                   ))}
