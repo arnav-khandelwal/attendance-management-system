@@ -3,6 +3,7 @@
  * Card displaying subject info and attendance summary
  */
 
+import { FiEdit2, FiTrash2, FiAlertTriangle, FiZap } from 'react-icons/fi';
 import ProgressBar from '../common/ProgressBar';
 import Button from '../common/Button';
 import { getAttendanceStatus } from '../../utils/attendanceCalculator';
@@ -98,8 +99,8 @@ function SubjectCard({
           color: status === 'danger' ? 'var(--color-danger)' : '#856404'
         }}>
           {status === 'danger' 
-            ? `⚠️ Below ${required_percentage}% requirement!`
-            : `⚡ Close to ${required_percentage}% threshold`
+            ? <><FiAlertTriangle /> Below {required_percentage}% requirement!</>
+            : <><FiZap /> Close to {required_percentage}% threshold</>
           }
         </div>
       )}
@@ -107,10 +108,10 @@ function SubjectCard({
       {showActions && (
         <div className="subject-card__actions">
           <Button variant="ghost" size="sm" onClick={handleEdit}>
-            ✏️ Edit
+            <FiEdit2 /> Edit
           </Button>
           <Button variant="ghost" size="sm" onClick={handleDelete}>
-            🗑️ Delete
+            <FiTrash2 /> Delete
           </Button>
         </div>
       )}

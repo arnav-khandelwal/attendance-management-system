@@ -4,6 +4,10 @@
  */
 
 import { useState, useMemo } from 'react';
+import { 
+  FiCheck, FiAlertTriangle, FiTrendingUp, FiTarget, 
+  FiActivity, FiZap 
+} from 'react-icons/fi';
 import ProgressBar from '../common/ProgressBar';
 import {
   calculatePercentage,
@@ -81,7 +85,7 @@ function AttendanceStats({
       <div style={{ marginTop: '1rem', marginBottom: '1.5rem' }}>
         {percentage >= requiredPercentage ? (
           <div className="alert alert--success">
-            <span className="alert__icon">✓</span>
+            <span className="alert__icon"><FiCheck /></span>
             <div className="alert__content">
               <strong>On Track!</strong>
               <p>You're meeting the {requiredPercentage}% requirement.</p>
@@ -89,7 +93,7 @@ function AttendanceStats({
           </div>
         ) : (
           <div className="alert alert--warning">
-            <span className="alert__icon">⚠️</span>
+            <span className="alert__icon"><FiAlertTriangle /></span>
             <div className="alert__content">
               <strong>Below Requirement</strong>
               <p>You need {requiredPercentage}% attendance. Currently at {percentage.toFixed(1)}%.</p>
@@ -127,7 +131,7 @@ function AttendanceStats({
       {/* Calculator */}
       {showCalculator && total > 0 && (
         <div className="attendance-stats__calculator">
-          <h4>📊 Attendance Calculator</h4>
+          <h4><FiTrendingUp /> Attendance Calculator</h4>
           
           {/* Target Percentage Input */}
           <div className="calc-input">
@@ -144,10 +148,10 @@ function AttendanceStats({
           
           <div className="calc-result">
             {classesNeeded.alreadyMet ? (
-              <p>✓ {classesNeeded.message}</p>
+              <p><FiCheck /> {classesNeeded.message}</p>
             ) : (
               <p>
-                📈 You need to attend <strong>{classesNeeded.classesNeeded}</strong> more 
+                <FiTrendingUp /> You need to attend <strong>{classesNeeded.classesNeeded}</strong> more 
                 consecutive classes to reach {targetPercentage}%.
               </p>
             )}
@@ -155,19 +159,19 @@ function AttendanceStats({
           
           <div className="calc-result" style={{ marginTop: '0.5rem' }}>
             {canMiss.isBelow ? (
-              <p>⚠️ {canMiss.message}</p>
+              <p><FiAlertTriangle /> {canMiss.message}</p>
             ) : canMiss.canMiss > 0 ? (
               <p>
-                🎯 You can miss up to <strong>{canMiss.canMiss}</strong> classes 
+                <FiTarget /> You can miss up to <strong>{canMiss.canMiss}</strong> classes 
                 and still stay at/above {targetPercentage}%.
               </p>
             ) : (
-              <p>⚠️ Cannot miss any more classes without dropping below {targetPercentage}%.</p>
+              <p><FiAlertTriangle /> Cannot miss any more classes without dropping below {targetPercentage}%.</p>
             )}
           </div>
           
           {/* Miss Impact Calculator */}
-          <h4 style={{ marginTop: '1.5rem' }}>🔮 What If Calculator</h4>
+          <h4 style={{ marginTop: '1.5rem' }}><FiActivity /> What If Calculator</h4>
           <div className="calc-input">
             <span>If I miss</span>
             <input
@@ -181,7 +185,7 @@ function AttendanceStats({
           </div>
           <div className="calc-result">
             <p>
-              📉 Attendance will drop from <strong>{missImpact.currentPercentage.toFixed(1)}%</strong> to{' '}
+              Attendance will drop from <strong>{missImpact.currentPercentage.toFixed(1)}%</strong> to{' '}
               <strong style={{ color: 'var(--color-danger)' }}>{missImpact.newPercentage.toFixed(1)}%</strong>
               {' '}(−{missImpact.percentageDrop.toFixed(1)}%)
             </p>
@@ -192,7 +196,7 @@ function AttendanceStats({
       {/* Streak */}
       {streaks.currentStreak > 0 && (
         <div className="attendance-stats__streak">
-          <div className="streak-value">🔥 {streaks.currentStreak}</div>
+          <div className="streak-value"><FiZap /> {streaks.currentStreak}</div>
           <div className="streak-label">Day Streak</div>
           {streaks.maxStreak > streaks.currentStreak && (
             <div className="streak-label" style={{ marginTop: '0.5rem', opacity: 0.8 }}>

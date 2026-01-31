@@ -5,6 +5,10 @@
 
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { 
+  FiBook, FiPieChart, FiCheck, FiAlertTriangle, 
+  FiPlus, FiLogOut, FiCalendar, FiTrendingUp
+} from 'react-icons/fi';
 import useAuth from '../hooks/useAuth';
 import useTheme from '../hooks/useTheme';
 import { useAttendance, useRecentAttendance } from '../hooks/useAttendance';
@@ -41,22 +45,6 @@ function Dashboard() {
   const [editingSubject, setEditingSubject] = useState(null);
   const [deletingSubject, setDeletingSubject] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
-  
-  // Offline indicator
-  const [isOffline, setIsOffline] = useState(!navigator.onLine);
-  
-  useEffect(() => {
-    const handleOnline = () => setIsOffline(false);
-    const handleOffline = () => setIsOffline(true);
-    
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, []);
 
   // Get low attendance warnings
   const lowAttendanceSubjects = getLowAttendanceSubjects(subjects);
@@ -122,7 +110,7 @@ function Dashboard() {
       {/* Header */}
       <header className="header">
         <div className="header__logo">
-          <div className="logo-icon">📚</div>
+          <div className="logo-icon"><FiBook /></div>
           <h1>Attendance Tracker</h1>
         </div>
         
@@ -143,10 +131,11 @@ function Dashboard() {
           {/* User Menu */}
           <div className="header__user">
             <div className="avatar">
-              {user?.email?.charAt(0).toUpperCase() || 'U'}
+              {user?.username?.charAt(0).toUpperCase() || 'U'}
             </div>
+            <span className="username">{user?.username}</span>
             <Button variant="ghost" size="sm" onClick={handleLogout}>
-              Logout
+              <FiLogOut />
             </Button>
           </div>
         </div>
@@ -157,7 +146,7 @@ function Dashboard() {
         <aside className="sidebar">
           <nav className="sidebar__nav">
             <a href="#" className="sidebar__link active">
-              <span className="icon">📊</span>
+              <span className="icon"><FiTrendingUp /></span>
               Dashboard
             </a>
           </nav>
@@ -189,7 +178,7 @@ function Dashboard() {
             {/* Error Display */}
             {error && (
               <div className="alert alert--danger" style={{ marginBottom: '1.5rem' }}>
-                <span className="alert__icon">⚠️</span>
+                <span className="alert__icon"><FiAlertTriangle /></span>
                 <div className="alert__content">
                   <strong>Error</strong>
                   <p>{error}</p>
@@ -200,7 +189,7 @@ function Dashboard() {
             {/* Overall Stats */}
             <div className="dashboard__stats">
               <div className="stat-card">
-                <div className="stat-card__icon stat-card__icon--primary">📚</div>
+                <div className="stat-card__icon stat-card__icon--primary"><FiBook /></div>
                 <div className="stat-card__value">{subjects.length}</div>
                 <div className="stat-card__label">Total Subjects</div>
               </div>
@@ -210,7 +199,7 @@ function Dashboard() {
                   getAttendanceStatus(overallPercentage, 85) === 'good' ? 'success' : 
                   getAttendanceStatus(overallPercentage, 85) === 'warning' ? 'warning' : 'danger'
                 }`}>
-                  📊
+                  <FiPieChart />
                 </div>
                 <div className="stat-card__value">{overallPercentage.toFixed(1)}%</div>
                 <div className="stat-card__label">Overall Attendance</div>
@@ -218,14 +207,14 @@ function Dashboard() {
               </div>
               
               <div className="stat-card">
-                <div className="stat-card__icon stat-card__icon--success">✓</div>
+                <div className="stat-card__icon stat-card__icon--success"><FiCheck /></div>
                 <div className="stat-card__value">{overallAttended}</div>
                 <div className="stat-card__label">Classes Attended</div>
               </div>
               
               <div className="stat-card">
                 <div className="stat-card__icon stat-card__icon--danger">
-                  {lowAttendanceSubjects.length > 0 ? '⚠️' : '✓'}
+                  {lowAttendanceSubjects.length > 0 ? <FiAlertTriangle /> : <FiCheck />}
                 </div>
                 <div className="stat-card__value">{lowAttendanceSubjects.length}</div>
                 <div className="stat-card__label">Low Attendance</div>
@@ -235,7 +224,7 @@ function Dashboard() {
             {/* Low Attendance Warnings */}
             {lowAttendanceSubjects.length > 0 && (
               <div className="dashboard__warnings">
-                <h3>⚠️ Attention Required</h3>
+                <h3><FiAlertTriangle /> Attention Required</h3>
                 <p style={{ marginBottom: '1rem' }}>
                   The following subjects are below their required attendance:
                 </p>
@@ -276,10 +265,10 @@ function Dashboard() {
             
             {/* Subjects Grid */}
             <div className="dashboard__subjects">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+              <div className="dashboard__subjects-header">
                 <h2>Your Subjects</h2>
                 <Button variant="primary" onClick={() => setShowAddModal(true)}>
-                  + Add Subject
+                  <FiPlus /> Add Subject
                 </Button>
               </div>
               
@@ -302,13 +291,13 @@ function Dashboard() {
                 </div>
               ) : (
                 <div className="empty-state">
-                  <div className="empty-state__icon">📚</div>
+                  <div className="empty-state__icon"><FiBook /></div>
                   <div className="empty-state__title">No Subjects Yet</div>
                   <div className="empty-state__description">
                     Add your first subject to start tracking attendance.
                   </div>
                   <Button variant="primary" onClick={() => setShowAddModal(true)}>
-                    + Add Your First Subject
+                    <FiPlus /> Add Your First Subject
                   </Button>
                 </div>
               )}
@@ -317,7 +306,7 @@ function Dashboard() {
             {/* Recent Activity Timeline */}
             {recentRecords.length > 0 && (
               <div className="dashboard__timeline">
-                <h3>📅 Recent Activity</h3>
+                <h3><FiCalendar /> Recent Activity</h3>
                 <div className="timeline">
                   {recentRecords.map(record => (
                     <div 
@@ -330,7 +319,7 @@ function Dashboard() {
                       <div className="timeline__content">
                         <div className="subject">{record.subjects?.name || 'Unknown Subject'}</div>
                         <div className="type">
-                          {record.class_type} • {record.is_present ? '✓ Present' : '✕ Absent'}
+                          {record.class_type} • {record.is_present ? <><FiCheck /> Present</> : 'Absent'}
                         </div>
                         {record.notes && (
                           <div className="notes">{record.notes}</div>
@@ -344,13 +333,6 @@ function Dashboard() {
           </div>
         </main>
       </div>
-      
-      {/* Offline Indicator */}
-      {isOffline && (
-        <div className="offline-indicator">
-          📴 You're offline. Changes will sync when connected.
-        </div>
-      )}
       
       {/* Add Subject Modal */}
       <Modal

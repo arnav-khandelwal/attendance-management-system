@@ -1,37 +1,37 @@
 /**
  * Auth Page
- * Login and Register forms
+ * Login and Register forms with username/password
  */
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { FiBook, FiUser, FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
 import useAuth from '../hooks/useAuth';
 import Button from '../components/common/Button';
 
 function Auth() {
   const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
   
-  const { login, register, loading, error, isConfigured } = useAuth();
+  const { login, register, loading, error } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLocalError('');
-    setSuccessMessage('');
     
     // Validate
-    if (!email || !password) {
+    if (!username || !password) {
       setLocalError('Please fill in all fields');
       return;
     }
     
-    if (!isLogin && password !== confirmPassword) {
-      setLocalError('Passwords do not match');
+    if (username.length < 3) {
+      setLocalError('Username must be at least 3 characters');
       return;
     }
     
@@ -40,15 +40,18 @@ function Auth() {
       return;
     }
     
+    if (!isLogin && password !== confirmPassword) {
+      setLocalError('Passwords do not match');
+      return;
+    }
+    
     try {
       if (isLogin) {
-        await login(email, password);
-        navigate('/');
+        await login(username, password);
       } else {
-        await register(email, password);
-        setSuccessMessage('Account created! Please check your email to confirm your account.');
-        setIsLogin(true);
+        await register(username, password);
       }
+      navigate('/');
     } catch (err) {
       // Error is handled by useAuth hook
     }
@@ -57,67 +60,15 @@ function Auth() {
   const switchMode = () => {
     setIsLogin(!isLogin);
     setLocalError('');
-    setSuccessMessage('');
     setConfirmPassword('');
   };
-
-  // Show configuration warning if Supabase is not set up
-  if (!isConfigured) {
-    return (
-      <div className="auth-page">
-        <div className="auth-card">
-          <div className="auth-card__logo">
-            <div className="logo-icon">
-              <span>📚</span>
-            </div>
-            <h1>Attendance Tracker</h1>
-            <p>Configuration Required</p>
-          </div>
-          
-          <div className="alert alert--warning">
-            <span className="alert__icon">⚠️</span>
-            <div className="alert__content">
-              <strong>Supabase Not Configured</strong>
-              <p>
-                Please set up your Supabase credentials in the environment variables or 
-                update <code>src/services/supabase.js</code> with your project URL and anon key.
-              </p>
-            </div>
-          </div>
-          
-          <div style={{ marginTop: '1.5rem' }}>
-            <h4 style={{ marginBottom: '0.5rem' }}>Setup Steps:</h4>
-            <ol style={{ paddingLeft: '1.5rem', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-              <li>Create a project at <a href="https://supabase.com" target="_blank" rel="noopener noreferrer">supabase.com</a></li>
-              <li>Go to Project Settings → API</li>
-              <li>Copy Project URL and anon/public key</li>
-              <li>Create a <code>.env</code> file with:
-                <pre style={{ 
-                  background: 'var(--bg-secondary)', 
-                  padding: '0.5rem', 
-                  borderRadius: '4px',
-                  marginTop: '0.5rem',
-                  fontSize: '0.75rem'
-                }}>
-{`VITE_SUPABASE_URL=your_url_here
-VITE_SUPABASE_ANON_KEY=your_key_here`}
-                </pre>
-              </li>
-              <li>Run the SQL from <code>src/services/supabase.js</code> to create tables</li>
-              <li>Restart the dev server</li>
-            </ol>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-card__logo">
           <div className="logo-icon">
-            <span>📚</span>
+            <FiBook size={32} />
           </div>
           <h1>Attendance Tracker</h1>
           <p>Track your class attendance effortlessly</p>
@@ -127,12 +78,14 @@ VITE_SUPABASE_ANON_KEY=your_key_here`}
           <button 
             className={isLogin ? 'active' : ''}
             onClick={() => switchMode()}
+            type="button"
           >
             Sign In
           </button>
           <button 
             className={!isLogin ? 'active' : ''}
             onClick={() => switchMode()}
+            type="button"
           >
             Sign Up
           </button>
@@ -146,44 +99,55 @@ VITE_SUPABASE_ANON_KEY=your_key_here`}
             </div>
           )}
           
-          {/* Success Message */}
-          {successMessage && (
-            <div className="form-success">
-              {successMessage}
-            </div>
-          )}
-          
           <form onSubmit={handleSubmit}>
             <div className="form-group">
-              <label htmlFor="email">Email</label>
+              <label htmlFor="username">
+                <FiUser className="input-icon" />
+                Username
+              </label>
               <input
-                type="email"
-                id="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                autoComplete="email"
+                type="text"
+                id="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, ''))}
+                placeholder="Enter username"
+                autoComplete="username"
                 required
               />
             </div>
             
             <div className="form-group">
-              <label htmlFor="password">Password</label>
-              <input
-                type="password"
-                id="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                autoComplete={isLogin ? 'current-password' : 'new-password'}
-                minLength={6}
-                required
-              />
+              <label htmlFor="password">
+                <FiLock className="input-icon" />
+                Password
+              </label>
+              <div className="password-input-wrapper">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  id="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete={isLogin ? 'current-password' : 'new-password'}
+                  minLength={6}
+                  required
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <FiEyeOff /> : <FiEye />}
+                </button>
+              </div>
             </div>
             
             {!isLogin && (
               <div className="form-group">
-                <label htmlFor="confirmPassword">Confirm Password</label>
+                <label htmlFor="confirmPassword">
+                  <FiLock className="input-icon" />
+                  Confirm Password
+                </label>
                 <input
                   type="password"
                   id="confirmPassword"
@@ -206,19 +170,10 @@ VITE_SUPABASE_ANON_KEY=your_key_here`}
             </Button>
           </form>
           
-          <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', margin: 0 }}>
+          <div className="auth-switch">
+            <p>
               {isLogin ? "Don't have an account? " : "Already have an account? "}
-              <button 
-                onClick={switchMode}
-                style={{ 
-                  background: 'none', 
-                  border: 'none', 
-                  color: 'var(--color-primary)',
-                  cursor: 'pointer',
-                  textDecoration: 'underline'
-                }}
-              >
+              <button onClick={switchMode} type="button">
                 {isLogin ? 'Sign Up' : 'Sign In'}
               </button>
             </p>

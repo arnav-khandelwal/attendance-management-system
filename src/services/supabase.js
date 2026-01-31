@@ -1,124 +1,135 @@
 /**
  * Supabase Client Configuration
- * Initialize and export the Supabase client
+ * Username/Password authentication with custom users table
  */
 
 import { createClient } from '@supabase/supabase-js';
 
-// Supabase credentials - Replace these with your own from Supabase Dashboard
-// Go to: Project Settings > API > Project URL and Project API Keys
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+// Create Supabase client
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+// Session storage key
+const SESSION_KEY = 'attendance_user_session';
 
 /**
- * Check if Supabase is properly configured
- * @returns {boolean}
+ * Get current user from session
+ * @returns {Object|null}
  */
-export function isSupabaseConfigured() {
-  return (
-    supabaseUrl && 
-    supabaseAnonKey &&
-    supabaseUrl.startsWith('https://') &&
-    supabaseUrl.includes('supabase')
-  );
+export function getCurrentUser() {
+  const session = sessionStorage.getItem(SESSION_KEY);
+  if (!session) return null;
+  try {
+    return JSON.parse(session);
+  } catch {
+    return null;
+  }
 }
 
-// Create Supabase client only if configured, otherwise use a mock
-export const supabase = isSupabaseConfigured() 
-  ? createClient(supabaseUrl, supabaseAnonKey, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
-    })
-  : null;
+/**
+ * Set current user session
+ * @param {Object} user 
+ */
+function setCurrentUser(user) {
+  if (user) {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+  } else {
+    sessionStorage.removeItem(SESSION_KEY);
+  }
+}
 
 /**
- * Get current user
- * @returns {Promise<Object|null>}
+ * Hash password using SHA-256
+ * @param {string} password 
+ * @returns {Promise<string>}
  */
-export async function getCurrentUser() {
-  if (!supabase) return null;
-  const { data: { user } } = await supabase.auth.getUser();
+async function hashPassword(password) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Sign up with username and password
+ * @param {string} username 
+ * @param {string} password 
+ * @returns {Promise<Object>}
+ */
+export async function signUp(username, password) {
+  // Check if username already exists
+  const { data: existing } = await supabase
+    .from('users')
+    .select('id')
+    .eq('username', username.toLowerCase())
+    .single();
+  
+  if (existing) {
+    throw new Error('Username already taken');
+  }
+  
+  // Hash password and create user
+  const passwordHash = await hashPassword(password);
+  
+  const { data, error } = await supabase
+    .from('users')
+    .insert({
+      username: username.toLowerCase(),
+      password_hash: passwordHash
+    })
+    .select()
+    .single();
+  
+  if (error) throw error;
+  
+  const user = { id: data.id, username: data.username };
+  setCurrentUser(user);
+  
   return user;
 }
 
 /**
- * Sign up with email and password
- * @param {string} email 
+ * Sign in with username and password
+ * @param {string} username 
  * @param {string} password 
  * @returns {Promise<Object>}
  */
-export async function signUp(email, password) {
-  if (!supabase) throw new Error('Supabase not configured');
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password
-  });
+export async function signIn(username, password) {
+  const passwordHash = await hashPassword(password);
   
-  if (error) throw error;
-  return data;
-}
-
-/**
- * Sign in with email and password
- * @param {string} email 
- * @param {string} password 
- * @returns {Promise<Object>}
- */
-export async function signIn(email, password) {
-  if (!supabase) throw new Error('Supabase not configured');
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
+  const { data, error } = await supabase
+    .from('users')
+    .select('id, username')
+    .eq('username', username.toLowerCase())
+    .eq('password_hash', passwordHash)
+    .single();
   
-  if (error) throw error;
-  return data;
+  if (error || !data) {
+    throw new Error('Invalid username or password');
+  }
+  
+  const user = { id: data.id, username: data.username };
+  setCurrentUser(user);
+  
+  return user;
 }
 
 /**
  * Sign out current user
- * @returns {Promise<void>}
  */
-export async function signOut() {
-  if (!supabase) return;
-  const { error } = await supabase.auth.signOut();
-  if (error) throw error;
+export function signOut() {
+  setCurrentUser(null);
 }
 
 /**
- * Reset password
- * @param {string} email 
- * @returns {Promise<Object>}
+ * Check if user is logged in
+ * @returns {boolean}
  */
-export async function resetPassword(email) {
-  if (!supabase) throw new Error('Supabase not configured');
-  const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${window.location.origin}/reset-password`
-  });
-  
-  if (error) throw error;
-  return data;
-}
-
-/**
- * Listen to auth state changes
- * @param {Function} callback 
- * @returns {Function} Unsubscribe function
- */
-export function onAuthStateChange(callback) {
-  if (!supabase) {
-    return () => {}; // Return no-op unsubscribe
-  }
-  const { data: { subscription } } = supabase.auth.onAuthStateChange(
-    (event, session) => {
-      callback(event, session);
-    }
-  );
-  
-  return () => subscription.unsubscribe();
+export function isAuthenticated() {
+  return getCurrentUser() !== null;
 }
 
 export default supabase;
@@ -128,13 +139,20 @@ export default supabase;
 SUPABASE DATABASE SETUP
 ==============================================
 
-Run this SQL in your Supabase SQL Editor to create the required tables:
+Run this SQL in your Supabase SQL Editor:
 
--- Enable Row Level Security
+-- Create users table for custom auth
+CREATE TABLE users (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  username TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW())
+);
+
 -- Create subjects table
 CREATE TABLE subjects (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE NOT NULL,
   name TEXT NOT NULL,
   semester INTEGER NOT NULL DEFAULT 1,
   required_percentage INTEGER NOT NULL DEFAULT 85,
@@ -146,7 +164,7 @@ CREATE TABLE subjects (
 -- Create attendance table
 CREATE TABLE attendance (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE NOT NULL,
   subject_id UUID REFERENCES subjects(id) ON DELETE CASCADE NOT NULL,
   date DATE NOT NULL,
   is_present BOOLEAN NOT NULL DEFAULT true,
@@ -156,48 +174,21 @@ CREATE TABLE attendance (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW())
 );
 
--- Enable Row Level Security
-ALTER TABLE subjects ENABLE ROW LEVEL SECURITY;
-ALTER TABLE attendance ENABLE ROW LEVEL SECURITY;
-
--- Create policies for subjects
-CREATE POLICY "Users can view their own subjects"
-  ON subjects FOR SELECT
-  USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can create their own subjects"
-  ON subjects FOR INSERT
-  WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update their own subjects"
-  ON subjects FOR UPDATE
-  USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete their own subjects"
-  ON subjects FOR DELETE
-  USING (auth.uid() = user_id);
-
--- Create policies for attendance
-CREATE POLICY "Users can view their own attendance"
-  ON attendance FOR SELECT
-  USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can create their own attendance"
-  ON attendance FOR INSERT
-  WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update their own attendance"
-  ON attendance FOR UPDATE
-  USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete their own attendance"
-  ON attendance FOR DELETE
-  USING (auth.uid() = user_id);
-
--- Create indexes for better performance
+-- Create indexes
+CREATE INDEX idx_users_username ON users(username);
 CREATE INDEX idx_subjects_user_id ON subjects(user_id);
 CREATE INDEX idx_attendance_user_id ON attendance(user_id);
 CREATE INDEX idx_attendance_subject_id ON attendance(subject_id);
 CREATE INDEX idx_attendance_date ON attendance(date);
+
+-- Disable RLS for simplicity (or create custom policies)
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE subjects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE attendance ENABLE ROW LEVEL SECURITY;
+
+-- Allow all operations (you can make these more restrictive)
+CREATE POLICY "Allow all on users" ON users FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow all on subjects" ON subjects FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow all on attendance" ON attendance FOR ALL USING (true) WITH CHECK (true);
 
 */

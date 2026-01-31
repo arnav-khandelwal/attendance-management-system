@@ -5,6 +5,10 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { 
+  FiBook, FiTarget, FiList, FiPieChart, FiPlusCircle, 
+  FiArrowLeft, FiDownload, FiLogOut, FiAlertTriangle, FiHelpCircle
+} from 'react-icons/fi';
 import useAuth from '../hooks/useAuth';
 import useTheme from '../hooks/useTheme';
 import useAttendance from '../hooks/useAttendance';
@@ -152,13 +156,13 @@ function SubjectPage() {
     return (
       <div className="app">
         <div className="empty-state" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <div className="empty-state__icon">❓</div>
+          <div className="empty-state__icon"><FiHelpCircle /></div>
           <div className="empty-state__title">Subject Not Found</div>
           <div className="empty-state__description">
             The subject you're looking for doesn't exist or has been deleted.
           </div>
           <Button variant="primary" onClick={() => navigate('/')}>
-            ← Back to Dashboard
+            <FiArrowLeft /> Back to Dashboard
           </Button>
         </div>
       </div>
@@ -166,9 +170,9 @@ function SubjectPage() {
   }
 
   const tabs = [
-    { id: 'overview', label: '📊 Overview' },
-    { id: 'list', label: '📋 Records' },
-    { id: 'add', label: '➕ Mark Attendance' }
+    { id: 'overview', label: 'Overview', icon: <FiPieChart /> },
+    { id: 'list', label: 'Records', icon: <FiList /> },
+    { id: 'add', label: 'Mark Attendance', icon: <FiPlusCircle /> }
   ];
 
   return (
@@ -176,7 +180,7 @@ function SubjectPage() {
       {/* Header */}
       <header className="header">
         <div className="header__logo">
-          <div className="logo-icon">📚</div>
+          <div className="logo-icon"><FiBook /></div>
           <h1>Attendance Tracker</h1>
         </div>
         
@@ -195,16 +199,17 @@ function SubjectPage() {
           
           <div className="header__user">
             <div className="avatar">
-              {user?.email?.charAt(0).toUpperCase() || 'U'}
+              {user?.username?.charAt(0).toUpperCase() || 'U'}
             </div>
+            <span className="username">{user?.username}</span>
             <Button variant="ghost" size="sm" onClick={handleLogout}>
-              Logout
+              <FiLogOut />
             </Button>
           </div>
         </div>
       </header>
       
-      <main className="main-content">
+      <main className="main-content main-content--full">
         <div className="subject-page">
           {/* Header */}
           <div className="subject-page__header">
@@ -214,22 +219,22 @@ function SubjectPage() {
                 onClick={() => navigate('/')}
                 style={{ marginBottom: '0.5rem' }}
               >
-                ← Back to Dashboard
+                <FiArrowLeft /> Back to Dashboard
               </Button>
               <h1>{subject.name}</h1>
               <div className="subject-page__meta">
-                <span>📚 Semester {subject.semester}</span>
-                <span>🎯 Required: {subject.required_percentage || 85}%</span>
-                <span>📋 {subject.class_types?.join(', ') || 'Lecture'}</span>
+                <span><FiBook /> Semester {subject.semester}</span>
+                <span><FiTarget /> Required: {subject.required_percentage || 85}%</span>
+                <span><FiList /> {subject.class_types?.join(', ') || 'Lecture'}</span>
               </div>
             </div>
             
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div className="subject-page__actions">
               <Button variant="outline" onClick={handleExport}>
-                📥 Export CSV
+                <FiDownload /> Export CSV
               </Button>
               <Button variant="primary" onClick={() => setShowAddModal(true)}>
-                + Mark Attendance
+                <FiPlusCircle /> Mark Attendance
               </Button>
             </div>
           </div>
@@ -237,7 +242,7 @@ function SubjectPage() {
           {/* Error Display */}
           {error && (
             <div className="alert alert--danger" style={{ marginBottom: '1.5rem' }}>
-              <span className="alert__icon">⚠️</span>
+              <span className="alert__icon"><FiAlertTriangle /></span>
               <div className="alert__content">
                 <strong>Error</strong>
                 <p>{error}</p>
@@ -253,7 +258,7 @@ function SubjectPage() {
                 className={`subject-page__tab ${activeTab === tab.id ? 'active' : ''}`}
                 onClick={() => setActiveTab(tab.id)}
               >
-                {tab.label}
+                {tab.icon} {tab.label}
               </button>
             ))}
           </div>

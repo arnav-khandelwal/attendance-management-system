@@ -45,22 +45,38 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: $spacing-4 $spacing-6;
+  padding: $spacing-3 $spacing-4;
   background: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
   position: sticky;
   top: 0;
   z-index: $z-sticky;
   
+  @include respond-to('md') {
+    padding: $spacing-4 $spacing-6;
+  }
+  
   &__logo {
     display: flex;
     align-items: center;
-    gap: $spacing-3;
+    gap: $spacing-2;
+    
+    @include respond-to('md') {
+      gap: $spacing-3;
+    }
     
     h1 {
-      font-size: $font-size-lg;
+      font-size: $font-size-base;
       margin: 0;
       color: var(--color-primary);
+      
+      @include respond-to('md') {
+        font-size: $font-size-lg;
+      }
+      
+      @include respond-below('sm') {
+        display: none;
+      }
     }
     
     .logo-icon {
@@ -77,7 +93,11 @@
   &__actions {
     display: flex;
     align-items: center;
-    gap: $spacing-4;
+    gap: $spacing-2;
+    
+    @include respond-to('md') {
+      gap: $spacing-4;
+    }
   }
   
   &__theme-selector {
@@ -88,8 +108,13 @@
     select {
       @include input-base;
       width: auto;
-      padding: $spacing-2 $spacing-4;
-      font-size: $font-size-sm;
+      padding: $spacing-2;
+      font-size: $font-size-xs;
+      
+      @include respond-to('md') {
+        padding: $spacing-2 $spacing-4;
+        font-size: $font-size-sm;
+      }
     }
   }
   
@@ -98,14 +123,30 @@
     align-items: center;
     gap: $spacing-2;
     
+    .username {
+      display: none;
+      font-size: $font-size-sm;
+      color: var(--text-secondary);
+      
+      @include respond-to('md') {
+        display: block;
+      }
+    }
+    
     .avatar {
-      width: 36px;
-      height: 36px;
+      width: 32px;
+      height: 32px;
       border-radius: $radius-full;
       background: var(--color-primary);
       @include flex-center;
       color: white;
       font-weight: $font-weight-medium;
+      font-size: $font-size-sm;
+      
+      @include respond-to('md') {
+        width: 36px;
+        height: 36px;
+      }
     }
   }
 }
@@ -115,24 +156,15 @@
 // ==============================================
 
 .sidebar {
+  display: none;
   width: 260px;
   background: var(--bg-card);
   border-right: 1px solid var(--border-color);
   padding: $spacing-4;
-  display: flex;
   flex-direction: column;
   
-  @include respond-below('md') {
-    position: fixed;
-    left: -260px;
-    top: 64px;
-    height: calc(100vh - 64px);
-    z-index: $z-fixed;
-    transition: left $transition-base;
-    
-    &.open {
-      left: 0;
-    }
+  @include respond-to('lg') {
+    display: flex;
   }
   
   &__nav {
@@ -194,10 +226,19 @@
   @include fade-in;
   
   &__header {
-    margin-bottom: $spacing-8;
+    margin-bottom: $spacing-6;
+    
+    @include respond-to('md') {
+      margin-bottom: $spacing-8;
+    }
     
     h1 {
       margin-bottom: $spacing-2;
+      font-size: $font-size-xl;
+      
+      @include respond-to('md') {
+        font-size: $font-size-2xl;
+      }
     }
     
     p {
@@ -208,59 +249,137 @@
   
   &__stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: $spacing-6;
-    margin-bottom: $spacing-8;
+    grid-template-columns: repeat(2, 1fr);
+    gap: $spacing-3;
+    margin-bottom: $spacing-6;
+    
+    @include respond-to('sm') {
+      gap: $spacing-4;
+    }
+    
+    @include respond-to('md') {
+      grid-template-columns: repeat(4, 1fr);
+      gap: $spacing-6;
+      margin-bottom: $spacing-8;
+    }
   }
   
   &__subjects {
     h2 {
+      margin-bottom: $spacing-4;
+      font-size: $font-size-lg;
+      
+      @include respond-to('md') {
+        margin-bottom: $spacing-6;
+        font-size: $font-size-xl;
+      }
+    }
+  }
+  
+  &__subjects-header {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-3;
+    margin-bottom: $spacing-4;
+    
+    @include respond-to('sm') {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    @include respond-to('md') {
       margin-bottom: $spacing-6;
+    }
+    
+    h2 {
+      margin: 0;
     }
   }
   
   &__subjects-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: $spacing-6;
+    grid-template-columns: 1fr;
+    gap: $spacing-4;
+    
+    @include respond-to('sm') {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    @include respond-to('lg') {
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: $spacing-6;
+    }
   }
   
   &__warnings {
     @include card;
-    background: rgba(var(--color-danger), 0.05);
+    background: rgba(220, 53, 69, 0.05);
     border-color: var(--color-danger);
-    margin-bottom: $spacing-6;
+    margin-bottom: $spacing-4;
+    padding: $spacing-4;
+    
+    @include respond-to('md') {
+      margin-bottom: $spacing-6;
+      padding: $spacing-6;
+    }
     
     h3 {
       color: var(--color-danger);
-      margin-bottom: $spacing-4;
+      margin-bottom: $spacing-3;
       display: flex;
       align-items: center;
       gap: $spacing-2;
+      font-size: $font-size-base;
+      
+      @include respond-to('md') {
+        margin-bottom: $spacing-4;
+        font-size: $font-size-lg;
+      }
     }
   }
   
   &__timeline {
     @include card;
+    margin-top: $spacing-6;
     
     h3 {
-      margin-bottom: $spacing-6;
+      margin-bottom: $spacing-4;
+      display: flex;
+      align-items: center;
+      gap: $spacing-2;
+      
+      @include respond-to('md') {
+        margin-bottom: $spacing-6;
+      }
     }
   }
 }
 
 // Stats Card
 .stat-card {
-  @include card;
+  @include card($spacing-4);
+  
+  @include respond-to('md') {
+    @include card($spacing-6);
+  }
+  
   @include card-hover;
   
   &__icon {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
     border-radius: $radius-md;
     @include flex-center;
-    margin-bottom: $spacing-4;
-    font-size: $font-size-xl;
+    margin-bottom: $spacing-3;
+    font-size: $font-size-lg;
+    
+    @include respond-to('md') {
+      width: 48px;
+      height: 48px;
+      margin-bottom: $spacing-4;
+      font-size: $font-size-xl;
+    }
     
     &--primary {
       background: rgba(var(--color-primary-rgb), 0.15);
@@ -284,21 +403,34 @@
   }
   
   &__value {
-    font-size: $font-size-2xl;
+    font-size: $font-size-xl;
     font-weight: $font-weight-bold;
     color: var(--text-primary);
     margin-bottom: $spacing-1;
+    
+    @include respond-to('md') {
+      font-size: $font-size-2xl;
+    }
   }
   
   &__label {
-    font-size: $font-size-sm;
+    font-size: $font-size-xs;
     color: var(--text-muted);
+    
+    @include respond-to('md') {
+      font-size: $font-size-sm;
+    }
   }
   
   &__detail {
     font-size: $font-size-xs;
     color: var(--text-light);
     margin-top: $spacing-2;
+    display: none;
+    
+    @include respond-to('md') {
+      display: block;
+    }
   }
 }
 
@@ -400,6 +532,16 @@
     
     h1 {
       margin: 0;
+      font-size: $font-size-xl;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-lg;
+      }
+    }
+    
+    @include respond-below('sm') {
+      margin-bottom: $spacing-4;
+      gap: $spacing-3;
     }
   }
   
@@ -409,6 +551,12 @@
     gap: $spacing-4;
     color: var(--text-muted);
     font-size: $font-size-sm;
+    
+    @include respond-below('sm') {
+      gap: $spacing-2;
+      font-size: $font-size-xs;
+      flex-wrap: wrap;
+    }
   }
   
   &__tabs {
@@ -418,6 +566,11 @@
     border-bottom: 2px solid var(--border-color);
     padding-bottom: 2px;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    
+    @include respond-below('sm') {
+      margin-bottom: $spacing-4;
+    }
   }
   
   &__tab {
@@ -432,6 +585,11 @@
     cursor: pointer;
     transition: all $transition-fast;
     white-space: nowrap;
+    
+    @include respond-below('sm') {
+      padding: $spacing-2 $spacing-4;
+      font-size: $font-size-xs;
+    }
     
     &:hover {
       color: var(--color-primary);
@@ -451,6 +609,10 @@
     @include respond-below('lg') {
       grid-template-columns: 1fr;
     }
+    
+    @include respond-below('sm') {
+      gap: $spacing-4;
+    }
   }
 }
 
@@ -469,6 +631,15 @@
     
     h2 {
       margin: 0;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-lg;
+      }
+    }
+    
+    @include respond-below('sm') {
+      margin-bottom: $spacing-4;
+      gap: $spacing-3;
     }
   }
   
@@ -477,20 +648,46 @@
     gap: $spacing-3;
     flex-wrap: wrap;
     
+    @include respond-below('sm') {
+      width: 100%;
+      gap: $spacing-2;
+    }
+    
     select {
       @include input-base;
       width: auto;
       min-width: 140px;
+      
+      @include respond-below('sm') {
+        flex: 1;
+        min-width: 100px;
+        font-size: $font-size-xs;
+        padding: $spacing-2;
+      }
     }
+  }
+  
+  &__table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
   
   &__table {
     width: 100%;
+    min-width: 500px;
+    
+    @include respond-below('sm') {
+      min-width: 400px;
+    }
     
     th, td {
       padding: $spacing-3 $spacing-4;
       text-align: left;
       border-bottom: 1px solid var(--border-color-light);
+      
+      @include respond-below('sm') {
+        padding: $spacing-2 $spacing-3;
+      }
     }
     
     th {
@@ -498,11 +695,19 @@
       font-weight: $font-weight-medium;
       color: var(--text-muted);
       background: var(--bg-secondary);
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xs;
+      }
     }
     
     td {
       font-size: $font-size-sm;
       color: var(--text-secondary);
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xs;
+      }
     }
     
     tr:hover td {
@@ -535,6 +740,10 @@
     @include text-truncate;
     color: var(--text-muted);
     font-style: italic;
+    
+    @include respond-below('sm') {
+      max-width: 100px;
+    }
   }
   
   &__actions {
@@ -545,6 +754,11 @@
       @include button-ghost;
       padding: $spacing-2;
       font-size: $font-size-sm;
+      
+      @include respond-below('sm') {
+        padding: $spacing-1;
+        font-size: $font-size-xs;
+      }
     }
   }
   
@@ -553,10 +767,18 @@
     padding: $spacing-12;
     color: var(--text-muted);
     
+    @include respond-below('sm') {
+      padding: $spacing-8;
+    }
+    
     .icon {
       font-size: 48px;
       margin-bottom: $spacing-4;
       opacity: 0.5;
+      
+      @include respond-below('sm') {
+        font-size: 36px;
+      }
     }
   }
   
@@ -565,10 +787,22 @@
     margin-top: $spacing-6;
     padding-top: $spacing-4;
     border-top: 1px solid var(--border-color-light);
+    flex-wrap: wrap;
+    gap: $spacing-3;
+    
+    @include respond-below('sm') {
+      margin-top: $spacing-4;
+      flex-direction: column;
+      align-items: center;
+    }
     
     .pagination-info {
       font-size: $font-size-sm;
       color: var(--text-muted);
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xs;
+      }
     }
     
     .pagination-buttons {
@@ -587,6 +821,11 @@
   
   h3 {
     margin-bottom: $spacing-6;
+    
+    @include respond-below('sm') {
+      font-size: $font-size-base;
+      margin-bottom: $spacing-4;
+    }
   }
   
   &__overall {
@@ -596,9 +835,18 @@
     border-radius: $radius-lg;
     margin-bottom: $spacing-6;
     
+    @include respond-below('sm') {
+      padding: $spacing-4;
+      margin-bottom: $spacing-4;
+    }
+    
     .percentage {
       font-size: $font-size-3xl;
       font-weight: $font-weight-bold;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-2xl;
+      }
       
       &--good { color: var(--color-success); }
       &--warning { color: var(--color-warning); }
@@ -609,22 +857,39 @@
       font-size: $font-size-sm;
       color: var(--text-muted);
       margin-top: $spacing-2;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xs;
+      }
     }
     
     .count {
       font-size: $font-size-sm;
       color: var(--text-secondary);
       margin-top: $spacing-1;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xs;
+      }
     }
   }
   
   &__breakdown {
     margin-bottom: $spacing-6;
     
+    @include respond-below('sm') {
+      margin-bottom: $spacing-4;
+    }
+    
     h4 {
       font-size: $font-size-sm;
       color: var(--text-muted);
       margin-bottom: $spacing-4;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xs;
+        margin-bottom: $spacing-3;
+      }
     }
   }
   
@@ -635,6 +900,10 @@
     border-radius: $radius-md;
     margin-bottom: $spacing-2;
     
+    @include respond-below('sm') {
+      padding: $spacing-2;
+    }
+    
     &:last-child {
       margin-bottom: 0;
     }
@@ -642,6 +911,10 @@
     .type-name {
       font-size: $font-size-sm;
       font-weight: $font-weight-medium;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xs;
+      }
     }
     
     .type-stats {
@@ -649,6 +922,10 @@
       
       .percentage {
         font-weight: $font-weight-semibold;
+        
+        @include respond-below('sm') {
+          font-size: $font-size-sm;
+        }
       }
       
       .count {
@@ -663,19 +940,40 @@
     background: var(--bg-tertiary);
     border-radius: $radius-lg;
     
+    @include respond-below('sm') {
+      padding: $spacing-3;
+    }
+    
     h4 {
       font-size: $font-size-sm;
       margin-bottom: $spacing-4;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xs;
+        margin-bottom: $spacing-3;
+      }
     }
     
     .calc-input {
       display: flex;
       gap: $spacing-3;
       margin-bottom: $spacing-4;
+      flex-wrap: wrap;
+      
+      @include respond-below('sm') {
+        gap: $spacing-2;
+        margin-bottom: $spacing-3;
+      }
       
       input {
         @include input-base;
         width: 80px;
+        
+        @include respond-below('sm') {
+          width: 60px;
+          padding: $spacing-2;
+          font-size: $font-size-sm;
+        }
       }
       
       span {
@@ -683,6 +981,10 @@
         align-items: center;
         font-size: $font-size-sm;
         color: var(--text-secondary);
+        
+        @include respond-below('sm') {
+          font-size: $font-size-xs;
+        }
       }
     }
     
@@ -691,9 +993,17 @@
       background: var(--bg-card);
       border-radius: $radius-md;
       
+      @include respond-below('sm') {
+        padding: $spacing-2;
+      }
+      
       p {
         margin: 0;
         font-size: $font-size-sm;
+        
+        @include respond-below('sm') {
+          font-size: $font-size-xs;
+        }
         
         strong {
           color: var(--color-primary);
@@ -710,9 +1020,18 @@
     color: white;
     text-align: center;
     
+    @include respond-below('sm') {
+      margin-top: $spacing-4;
+      padding: $spacing-3;
+    }
+    
     .streak-value {
       font-size: $font-size-2xl;
       font-weight: $font-weight-bold;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xl;
+      }
     }
     
     .streak-label {
@@ -731,10 +1050,19 @@
   
   &__title {
     margin-bottom: $spacing-6;
+    
+    @include respond-below('sm') {
+      font-size: $font-size-lg;
+      margin-bottom: $spacing-4;
+    }
   }
   
   &__group {
     margin-bottom: $spacing-4;
+    
+    @include respond-below('sm') {
+      margin-bottom: $spacing-3;
+    }
     
     label {
       display: block;
@@ -742,15 +1070,28 @@
       font-weight: $font-weight-medium;
       color: var(--text-secondary);
       margin-bottom: $spacing-2;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xs;
+      }
     }
     
     input, select, textarea {
       @include input-base;
+      
+      @include respond-below('sm') {
+        padding: $spacing-2 $spacing-3;
+        font-size: $font-size-sm;
+      }
     }
     
     textarea {
       min-height: 80px;
       resize: vertical;
+      
+      @include respond-below('sm') {
+        min-height: 60px;
+      }
     }
   }
   
@@ -764,6 +1105,11 @@
       background: var(--bg-secondary);
       color: var(--text-secondary);
       border: 2px solid transparent;
+      
+      @include respond-below('sm') {
+        padding: $spacing-2 $spacing-3;
+        font-size: $font-size-sm;
+      }
       
       &.active {
         border-color: currentColor;
@@ -786,8 +1132,18 @@
     gap: $spacing-3;
     margin-top: $spacing-6;
     
+    @include respond-below('sm') {
+      gap: $spacing-2;
+      margin-top: $spacing-4;
+      flex-direction: column;
+    }
+    
     button {
       flex: 1;
+      
+      @include respond-below('sm') {
+        padding: $spacing-3;
+      }
     }
   }
 }
@@ -800,21 +1156,38 @@
   &__group {
     margin-bottom: $spacing-4;
     
+    @include respond-below('sm') {
+      margin-bottom: $spacing-3;
+    }
+    
     label {
       display: block;
       font-size: $font-size-sm;
       font-weight: $font-weight-medium;
       color: var(--text-secondary);
       margin-bottom: $spacing-2;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xs;
+      }
     }
     
     input, select {
       @include input-base;
+      
+      @include respond-below('sm') {
+        padding: $spacing-2 $spacing-3;
+        font-size: $font-size-sm;
+      }
     }
   }
   
   &__class-types {
     margin-bottom: $spacing-4;
+    
+    @include respond-below('sm') {
+      margin-bottom: $spacing-3;
+    }
     
     .class-types-header {
       @include flex-between;
@@ -828,6 +1201,10 @@
         @include button-ghost;
         font-size: $font-size-sm;
         padding: $spacing-1 $spacing-2;
+        
+        @include respond-below('sm') {
+          font-size: $font-size-xs;
+        }
       }
     }
     
@@ -840,6 +1217,11 @@
       input {
         @include input-base;
         flex: 1;
+        
+        @include respond-below('sm') {
+          padding: $spacing-2 $spacing-3;
+          font-size: $font-size-sm;
+        }
       }
       
       button {
@@ -857,8 +1239,19 @@
     padding-top: $spacing-6;
     border-top: 1px solid var(--border-color);
     
+    @include respond-below('sm') {
+      gap: $spacing-2;
+      margin-top: $spacing-4;
+      padding-top: $spacing-4;
+      flex-direction: column;
+    }
+    
     button {
       flex: 1;
+      
+      @include respond-below('sm') {
+        padding: $spacing-3;
+      }
     }
   }
 }
@@ -871,6 +1264,10 @@
   position: relative;
   padding-left: $spacing-8;
   
+  @include respond-below('sm') {
+    padding-left: $spacing-6;
+  }
+  
   &::before {
     content: '';
     position: absolute;
@@ -879,12 +1276,20 @@
     bottom: 0;
     width: 2px;
     background: var(--border-color);
+    
+    @include respond-below('sm') {
+      left: 6px;
+    }
   }
   
   &__item {
     position: relative;
     padding-bottom: $spacing-6;
     @include slide-up;
+    
+    @include respond-below('sm') {
+      padding-bottom: $spacing-4;
+    }
     
     &::before {
       content: '';
@@ -896,6 +1301,13 @@
       border-radius: $radius-full;
       background: var(--color-primary);
       border: 3px solid var(--bg-card);
+      
+      @include respond-below('sm') {
+        left: -22px;
+        width: 10px;
+        height: 10px;
+        border-width: 2px;
+      }
     }
     
     &--present::before {
@@ -946,6 +1358,10 @@
   @include flex-center;
   background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
   padding: $spacing-4;
+  
+  @include respond-below('sm') {
+    padding: $spacing-3;
+  }
 }
 
 .auth-card {
@@ -953,9 +1369,17 @@
   width: 100%;
   max-width: 420px;
   
+  @include respond-below('sm') {
+    padding: $spacing-5;
+  }
+  
   &__logo {
     text-align: center;
     margin-bottom: $spacing-8;
+    
+    @include respond-below('sm') {
+      margin-bottom: $spacing-6;
+    }
     
     .logo-icon {
       width: 64px;
@@ -965,22 +1389,40 @@
       @include flex-center;
       margin: 0 auto $spacing-4;
       
+      @include respond-below('sm') {
+        width: 56px;
+        height: 56px;
+        margin-bottom: $spacing-3;
+      }
+      
       span {
         font-size: $font-size-2xl;
         color: white;
         font-weight: $font-weight-bold;
+        
+        @include respond-below('sm') {
+          font-size: $font-size-xl;
+        }
       }
     }
     
     h1 {
       font-size: $font-size-xl;
       margin: 0;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-lg;
+      }
     }
     
     p {
       font-size: $font-size-sm;
       color: var(--text-muted);
       margin: $spacing-2 0 0;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xs;
+      }
     }
   }
   
@@ -988,6 +1430,10 @@
     display: flex;
     margin-bottom: $spacing-6;
     border-bottom: 2px solid var(--border-color);
+    
+    @include respond-below('sm') {
+      margin-bottom: $spacing-4;
+    }
     
     button {
       flex: 1;
@@ -1001,6 +1447,11 @@
       border-bottom: 2px solid transparent;
       margin-bottom: -2px;
       transition: all $transition-fast;
+      
+      @include respond-below('sm') {
+        padding: $spacing-2;
+        font-size: $font-size-xs;
+      }
       
       &:hover {
         color: var(--color-primary);
@@ -1017,16 +1468,63 @@
     .form-group {
       margin-bottom: $spacing-4;
       
+      @include respond-below('sm') {
+        margin-bottom: $spacing-3;
+      }
+      
       label {
-        display: block;
+        display: flex;
+        align-items: center;
+        gap: $spacing-2;
         font-size: $font-size-sm;
         font-weight: $font-weight-medium;
         color: var(--text-secondary);
         margin-bottom: $spacing-2;
+        
+        @include respond-below('sm') {
+          font-size: $font-size-xs;
+        }
+        
+        .input-icon {
+          font-size: $font-size-base;
+          opacity: 0.7;
+        }
       }
       
       input {
         @include input-base;
+        
+        @include respond-below('sm') {
+          padding: $spacing-2 $spacing-3;
+          font-size: $font-size-sm;
+        }
+      }
+      
+      .password-input-wrapper {
+        position: relative;
+        
+        input {
+          padding-right: $spacing-12;
+        }
+        
+        .password-toggle {
+          position: absolute;
+          right: $spacing-3;
+          top: 50%;
+          transform: translateY(-50%);
+          background: none;
+          border: none;
+          color: var(--text-muted);
+          cursor: pointer;
+          padding: $spacing-2;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          
+          &:hover {
+            color: var(--text-primary);
+          }
+        }
       }
     }
     
@@ -1038,6 +1536,12 @@
       color: var(--color-danger);
       font-size: $font-size-sm;
       margin-bottom: $spacing-4;
+      
+      @include respond-below('sm') {
+        padding: $spacing-2;
+        font-size: $font-size-xs;
+        margin-bottom: $spacing-3;
+      }
     }
     
     .form-success {
@@ -1048,12 +1552,49 @@
       color: var(--color-success);
       font-size: $font-size-sm;
       margin-bottom: $spacing-4;
+      
+      @include respond-below('sm') {
+        padding: $spacing-2;
+        font-size: $font-size-xs;
+        margin-bottom: $spacing-3;
+      }
     }
     
     .submit-btn {
       @include button-primary;
       width: 100%;
       padding: $spacing-4;
+      
+      @include respond-below('sm') {
+        padding: $spacing-3;
+      }
+    }
+  }
+  
+  // Switch between Sign In / Sign Up
+  .auth-switch {
+    text-align: center;
+    margin-top: $spacing-4;
+    
+    p {
+      margin: 0;
+      font-size: $font-size-sm;
+      color: var(--text-secondary);
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xs;
+      }
+    }
+    
+    button {
+      @include button-ghost;
+      padding: 0;
+      color: var(--color-primary);
+      font-weight: $font-weight-semibold;
+      
+      &:hover {
+        text-decoration: underline;
+      }
     }
   }
 }
@@ -1067,6 +1608,10 @@
   @include flex-center;
   padding: $spacing-4;
   @include fade-in;
+  
+  @include respond-below('sm') {
+    padding: $spacing-3;
+  }
 }
 
 .modal {
@@ -1078,6 +1623,12 @@
   position: relative;
   @include slide-up;
   
+  @include respond-below('sm') {
+    padding: $spacing-4;
+    max-width: 100%;
+    max-height: 85vh;
+  }
+  
   &__close {
     position: absolute;
     top: $spacing-4;
@@ -1086,20 +1637,38 @@
     padding: $spacing-2;
     font-size: $font-size-lg;
     line-height: 1;
+    
+    @include respond-below('sm') {
+      top: $spacing-3;
+      right: $spacing-3;
+    }
   }
   
   &__header {
     margin-bottom: $spacing-6;
     padding-right: $spacing-8;
     
+    @include respond-below('sm') {
+      margin-bottom: $spacing-4;
+      padding-right: $spacing-6;
+    }
+    
     h2 {
       margin: 0;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-lg;
+      }
     }
     
     p {
       font-size: $font-size-sm;
       color: var(--text-muted);
       margin: $spacing-2 0 0;
+      
+      @include respond-below('sm') {
+        font-size: $font-size-xs;
+      }
     }
   }
   
@@ -1114,8 +1683,19 @@
     padding-top: $spacing-6;
     border-top: 1px solid var(--border-color);
     
+    @include respond-below('sm') {
+      gap: $spacing-2;
+      margin-top: $spacing-4;
+      padding-top: $spacing-4;
+      flex-direction: column;
+    }
+    
     &--right {
       justify-content: flex-end;
+      
+      @include respond-below('sm') {
+        flex-direction: column;
+      }
     }
   }
 }
@@ -1286,9 +1866,18 @@
   flex-direction: column;
   gap: $spacing-4;
   
+  @include respond-below('sm') {
+    min-height: 150px;
+    gap: $spacing-3;
+  }
+  
   p {
     color: var(--text-muted);
     margin: 0;
+    
+    @include respond-below('sm') {
+      font-size: $font-size-sm;
+    }
   }
 }
 
@@ -1300,21 +1889,39 @@
   text-align: center;
   padding: $spacing-12;
   
+  @include respond-below('sm') {
+    padding: $spacing-8;
+  }
+  
   &__icon {
     font-size: 64px;
     color: var(--border-color);
     margin-bottom: $spacing-6;
+    
+    @include respond-below('sm') {
+      font-size: 48px;
+      margin-bottom: $spacing-4;
+    }
   }
   
   &__title {
     font-size: $font-size-lg;
     color: var(--text-secondary);
     margin-bottom: $spacing-2;
+    
+    @include respond-below('sm') {
+      font-size: $font-size-base;
+    }
   }
   
   &__description {
     color: var(--text-muted);
     margin-bottom: $spacing-6;
+    
+    @include respond-below('sm') {
+      font-size: $font-size-sm;
+      margin-bottom: $spacing-4;
+    }
   }
 }
 

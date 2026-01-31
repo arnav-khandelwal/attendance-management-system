@@ -1,126 +1,85 @@
 /**
  * useAuth Hook
- * Handles authentication state and methods
+ * Handles authentication state and methods with username/password
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { 
-  supabase, 
-  signIn, 
-  signUp, 
-  signOut, 
-  onAuthStateChange,
-  isSupabaseConfigured 
+  getCurrentUser,
+  signIn as supabaseSignIn, 
+  signUp as supabaseSignUp, 
+  signOut as supabaseSignOut
 } from '../services/supabase';
 
 export function useAuth() {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(() => getCurrentUser());
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const configured = isSupabaseConfigured();
 
-  // Check initial auth state
+  // Check for existing session on mount
   useEffect(() => {
-    // If Supabase isn't configured, skip auth check
-    if (!configured || !supabase) {
-      setLoading(false);
-      return;
-    }
-
-    const checkUser = async () => {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        setUser(session?.user || null);
-      } catch (err) {
-        console.error('Error checking auth:', err);
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    checkUser();
-
-    // Listen for auth changes
-    const unsubscribe = onAuthStateChange((event, session) => {
-      setUser(session?.user || null);
-      setLoading(false);
-      
-      if (event === 'SIGNED_OUT') {
-        setUser(null);
-      }
-    });
-
-    return () => unsubscribe();
-  }, [configured]);
+    const currentUser = getCurrentUser();
+    setUser(currentUser);
+  }, []);
 
   /**
-   * Login with email and password
+   * Login with username and password
    */
-  const login = async (email, password) => {
+  const login = useCallback(async (username, password) => {
     setLoading(true);
     setError(null);
     
     try {
-      const data = await signIn(email, password);
-      setUser(data.user);
-      return data;
+      const userData = await supabaseSignIn(username, password);
+      setUser(userData);
+      return userData;
     } catch (err) {
       setError(err.message);
       throw err;
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   /**
-   * Register new user
+   * Register with username and password
    */
-  const register = async (email, password) => {
+  const register = useCallback(async (username, password) => {
     setLoading(true);
     setError(null);
     
     try {
-      const data = await signUp(email, password);
-      // Note: User may need to confirm email depending on Supabase settings
-      return data;
+      const userData = await supabaseSignUp(username, password);
+      setUser(userData);
+      return userData;
     } catch (err) {
       setError(err.message);
       throw err;
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   /**
-   * Logout current user
+   * Logout
    */
-  const logout = async () => {
-    setLoading(true);
+  const logout = useCallback(() => {
+    supabaseSignOut();
+    setUser(null);
+  }, []);
+
+  /**
+   * Clear error
+   */
+  const clearError = useCallback(() => {
     setError(null);
-    
-    try {
-      await signOut();
-      setUser(null);
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  /**
-   * Clear error state
-   */
-  const clearError = () => setError(null);
+  }, []);
 
   return {
     user,
     loading,
     error,
     isAuthenticated: !!user,
-    isConfigured: isSupabaseConfigured(),
     login,
     register,
     logout,

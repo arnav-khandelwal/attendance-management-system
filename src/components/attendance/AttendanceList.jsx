@@ -4,6 +4,10 @@
  */
 
 import { useState, useMemo } from 'react';
+import { 
+  FiDownload, FiEdit2, FiTrash2, FiCheck, FiX, 
+  FiChevronLeft, FiChevronRight, FiList 
+} from 'react-icons/fi';
 import Button from '../common/Button';
 import Modal, { ConfirmModal } from '../common/Modal';
 import AttendanceForm from './AttendanceForm';
@@ -96,7 +100,7 @@ function AttendanceList({
         <div className="attendance-list__actions">
           {onExport && (
             <Button variant="outline" onClick={onExport} size="sm">
-              📥 Export CSV
+              <FiDownload /> Export CSV
             </Button>
           )}
         </div>
@@ -136,52 +140,53 @@ function AttendanceList({
       {/* Records Table */}
       {paginatedRecords.length > 0 ? (
         <>
-          <table className="attendance-list__table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Type</th>
-                <th>Status</th>
-                <th>Notes</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginatedRecords.map(record => (
-                <tr key={record.id}>
-                  <td>
-                    <div>
-                      <strong>{formatDate(record.date, 'short')}</strong>
-                      <br />
-                      <small style={{ color: 'var(--text-muted)' }}>
-                        {getRelativeTime(record.date)}
-                      </small>
-                    </div>
-                  </td>
-                  <td>{record.class_type}</td>
-                  <td>
-                    <span className={`attendance-list__status attendance-list__status--${record.is_present ? 'present' : 'absent'}`}>
-                      {record.is_present ? '✓ Present' : '✕ Absent'}
-                    </span>
-                  </td>
-                  <td>
-                    <span className="attendance-list__notes">
-                      {record.notes || '-'}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="attendance-list__actions">
-                      <button 
-                        onClick={() => handleEdit(record)}
-                        title="Edit"
+          <div className="attendance-list__table-wrapper">
+            <table className="attendance-list__table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Notes</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedRecords.map(record => (
+                  <tr key={record.id}>
+                    <td>
+                      <div>
+                        <strong>{formatDate(record.date, 'short')}</strong>
+                        <br />
+                        <small style={{ color: 'var(--text-muted)' }}>
+                          {getRelativeTime(record.date)}
+                        </small>
+                      </div>
+                    </td>
+                    <td>{record.class_type}</td>
+                    <td>
+                      <span className={`attendance-list__status attendance-list__status--${record.is_present ? 'present' : 'absent'}`}>
+                        {record.is_present ? <><FiCheck /> Present</> : <><FiX /> Absent</>}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="attendance-list__notes">
+                        {record.notes || '-'}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="attendance-list__actions">
+                        <button 
+                          onClick={() => handleEdit(record)}
+                          title="Edit"
                       >
-                        ✏️
+                        <FiEdit2 />
                       </button>
                       <button 
                         onClick={() => setDeletingRecord(record)}
                         title="Delete"
                       >
-                        🗑️
+                        <FiTrash2 />
                       </button>
                     </div>
                   </td>
@@ -189,6 +194,7 @@ function AttendanceList({
               ))}
             </tbody>
           </table>
+          </div>
           
           {/* Pagination */}
           {totalPages > 1 && (
@@ -205,7 +211,7 @@ function AttendanceList({
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage(p => p - 1)}
                 >
-                  ← Prev
+                  <FiChevronLeft /> Prev
                 </Button>
                 <Button
                   variant="ghost"
@@ -213,7 +219,7 @@ function AttendanceList({
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage(p => p + 1)}
                 >
-                  Next →
+                  Next <FiChevronRight />
                 </Button>
               </div>
             </div>
@@ -221,7 +227,7 @@ function AttendanceList({
         </>
       ) : (
         <div className="attendance-list__empty">
-          <div className="icon">📋</div>
+          <div className="icon"><FiList /></div>
           <h3>No Records Found</h3>
           <p>
             {records.length === 0 
