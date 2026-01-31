@@ -68,7 +68,7 @@ function Auth() {
       <div className="auth-card">
         <div className="auth-card__logo">
           <div className="logo-icon">
-            <FiBook size={32} />
+            <img src="/image.png" alt="Logo" />
           </div>
           <h1>Attendance Tracker</h1>
           <p>Track your class attendance effortlessly</p>

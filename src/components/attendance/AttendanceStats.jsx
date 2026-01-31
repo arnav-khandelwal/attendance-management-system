@@ -58,6 +58,12 @@ function AttendanceStats({
     [attended, total, missCount]
   );
 
+  // Calculate classes needed after missing future classes
+  const classesNeededAfterMiss = useMemo(
+    () => calculateClassesNeeded(attended, total + missCount, targetPercentage),
+    [attended, total, missCount, targetPercentage]
+  );
+
   return (
     <div className="attendance-stats">
       <h3>Attendance Overview</h3>
@@ -177,8 +183,7 @@ function AttendanceStats({
             <input
               type="number"
               value={missCount}
-              onChange={(e) => setMissCount(Math.max(1, Number(e.target.value)))}
-              min={1}
+              onChange={(e) => setMissCount(Math.max(0, Number(e.target.value)))}
               max={50}
             />
             <span>classes:</span>
@@ -189,6 +194,18 @@ function AttendanceStats({
               <strong style={{ color: 'var(--color-danger)' }}>{missImpact.newPercentage.toFixed(1)}%</strong>
               {' '}(−{missImpact.percentageDrop.toFixed(1)}%)
             </p>
+          </div>
+          <div className="calc-result" style={{ marginTop: '0.5rem' }}>
+            {classesNeededAfterMiss.alreadyMet ? (
+              <p>
+                Even after missing <strong>{missCount}</strong> classes, you'll still be at or above {targetPercentage}% attendance.
+              </p>
+            ) : (
+              <p>
+                To reach {targetPercentage}% after missing <strong>{missCount}</strong> classes, you would need to attend{' '}
+                <strong>{classesNeededAfterMiss.classesNeeded}</strong> more consecutive classes.
+              </p>
+            )}
           </div>
         </div>
       )}

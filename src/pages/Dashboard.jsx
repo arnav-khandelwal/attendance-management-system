@@ -110,7 +110,7 @@ function Dashboard() {
       {/* Header */}
       <header className="header">
         <div className="header__logo">
-          <div className="logo-icon"><FiBook /></div>
+          <div className="logo-icon"><img src="/image.png" alt="Logo" /></div>
           <h1>Attendance Tracker</h1>
         </div>
         

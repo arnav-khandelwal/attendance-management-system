@@ -28,12 +28,17 @@
 
 .main-content {
   flex: 1;
-  padding: $spacing-6;
+  padding: $spacing-6 $spacing-6 $spacing-8;
   background: var(--bg-secondary);
   min-height: calc(100vh - 64px);
+  overflow-x: auto;
   
-  @include respond-below('md') {
-    padding: $spacing-4;
+  @include respond-below('lg') {
+    padding: $spacing-4 $spacing-4 $spacing-6;
+  }
+  
+  @include respond-below('sm') {
+    padding: $spacing-3 $spacing-3 $spacing-4;
   }
 }
 
@@ -48,12 +53,18 @@
   padding: $spacing-3 $spacing-4;
   background: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   position: sticky;
   top: 0;
   z-index: $z-sticky;
+  backdrop-filter: blur(8px);
   
   @include respond-to('md') {
     padding: $spacing-4 $spacing-6;
+  }
+  
+  @include respond-to('sm') {
+    padding: $spacing-3 $spacing-5;
   }
   
   &__logo {
@@ -82,11 +93,29 @@
     .logo-icon {
       width: 32px;
       height: 32px;
-      background: var(--color-primary);
       border-radius: $radius-md;
       @include flex-center;
-      color: white;
-      font-weight: $font-weight-bold;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transition: transform $transition-fast;
+      
+      &:hover {
+        transform: scale(1.05);
+      }
+      
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+      }
+      
+      // Fallback for when image is not available
+      &:not(:has(img)) {
+        background: var(--color-primary);
+        color: white;
+        font-weight: $font-weight-bold;
+      }
     }
   }
   
@@ -157,14 +186,20 @@
 
 .sidebar {
   display: none;
-  width: 260px;
+  width: 280px;
   background: var(--bg-card);
   border-right: 1px solid var(--border-color);
-  padding: $spacing-4;
+  padding: $spacing-6 $spacing-5;
   flex-direction: column;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
   
   @include respond-to('lg') {
     display: flex;
+  }
+  
+  @include respond-to('xl') {
+    width: 300px;
+    padding: $spacing-8 $spacing-6;
   }
   
   &__nav {
@@ -226,41 +261,58 @@
   @include fade-in;
   
   &__header {
-    margin-bottom: $spacing-6;
+    margin-bottom: $spacing-8;
+    padding-bottom: $spacing-4;
+    border-bottom: 1px solid var(--border-color-light);
     
     @include respond-to('md') {
-      margin-bottom: $spacing-8;
+      margin-bottom: $spacing-10;
+      padding-bottom: $spacing-6;
     }
     
     h1 {
-      margin-bottom: $spacing-2;
+      margin-bottom: $spacing-3;
       font-size: $font-size-xl;
+      font-weight: $font-weight-bold;
+      color: var(--text-primary);
+      letter-spacing: -0.025em;
       
       @include respond-to('md') {
-        font-size: $font-size-2xl;
+        font-size: $font-size-3xl;
+        margin-bottom: $spacing-4;
       }
     }
     
     p {
       color: var(--text-muted);
       margin: 0;
+      font-size: $font-size-base;
+      line-height: 1.6;
+      
+      @include respond-to('md') {
+        font-size: $font-size-lg;
+      }
     }
   }
   
   &__stats {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: $spacing-3;
-    margin-bottom: $spacing-6;
+    gap: $spacing-4;
+    margin-bottom: $spacing-8;
     
     @include respond-to('sm') {
-      gap: $spacing-4;
+      gap: $spacing-5;
     }
     
     @include respond-to('md') {
       grid-template-columns: repeat(4, 1fr);
       gap: $spacing-6;
-      margin-bottom: $spacing-8;
+      margin-bottom: $spacing-10;
+    }
+    
+    @include respond-to('lg') {
+      gap: $spacing-8;
     }
   }
   
@@ -279,36 +331,49 @@
   &__subjects-header {
     display: flex;
     flex-direction: column;
-    gap: $spacing-3;
-    margin-bottom: $spacing-4;
+    gap: $spacing-4;
+    margin-bottom: $spacing-6;
     
     @include respond-to('sm') {
       flex-direction: row;
       justify-content: space-between;
       align-items: center;
+      gap: $spacing-6;
     }
     
     @include respond-to('md') {
-      margin-bottom: $spacing-6;
+      margin-bottom: $spacing-8;
     }
     
     h2 {
       margin: 0;
+      font-size: $font-size-xl;
+      font-weight: $font-weight-bold;
+      color: var(--text-primary);
+      
+      @include respond-to('md') {
+        font-size: $font-size-2xl;
+      }
     }
   }
   
   &__subjects-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: $spacing-4;
+    gap: $spacing-5;
     
     @include respond-to('sm') {
       grid-template-columns: repeat(2, 1fr);
+      gap: $spacing-6;
     }
     
     @include respond-to('lg') {
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: $spacing-6;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: $spacing-8;
+    }
+    
+    @include respond-to('xl') {
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
     }
   }
   
@@ -358,67 +423,113 @@
 
 // Stats Card
 .stat-card {
-  @include card($spacing-4);
+  @include card($spacing-5);
+  position: relative;
+  overflow: hidden;
+  transition: all $transition-smooth;
+  border: 1px solid var(--border-color-light);
   
   @include respond-to('md') {
     @include card($spacing-6);
   }
   
-  @include card-hover;
+  @include respond-to('lg') {
+    @include card($spacing-8);
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+    opacity: 0;
+    transition: opacity $transition-fast;
+  }
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    
+    &::before {
+      opacity: 1;
+    }
+  }
   
   &__icon {
-    width: 40px;
-    height: 40px;
-    border-radius: $radius-md;
+    width: 44px;
+    height: 44px;
+    border-radius: $radius-lg;
     @include flex-center;
-    margin-bottom: $spacing-3;
-    font-size: $font-size-lg;
+    margin-bottom: $spacing-4;
+    font-size: $font-size-xl;
+    transition: transform $transition-fast;
     
     @include respond-to('md') {
-      width: 48px;
-      height: 48px;
-      margin-bottom: $spacing-4;
-      font-size: $font-size-xl;
+      width: 52px;
+      height: 52px;
+      margin-bottom: $spacing-5;
+      font-size: $font-size-2xl;
+    }
+    
+    @include respond-to('lg') {
+      width: 56px;
+      height: 56px;
+      margin-bottom: $spacing-6;
     }
     
     &--primary {
-      background: rgba(var(--color-primary-rgb), 0.15);
+      background: linear-gradient(135deg, rgba(var(--color-primary-rgb), 0.15), rgba(var(--color-primary-rgb), 0.25));
       color: var(--color-primary);
     }
     
     &--success {
-      background: rgba(40, 167, 69, 0.15);
+      background: linear-gradient(135deg, rgba(40, 167, 69, 0.15), rgba(40, 167, 69, 0.25));
       color: var(--color-success);
     }
     
     &--warning {
-      background: rgba(255, 193, 7, 0.15);
+      background: linear-gradient(135deg, rgba(255, 193, 7, 0.15), rgba(255, 193, 7, 0.25));
       color: var(--color-warning);
     }
     
     &--danger {
-      background: rgba(220, 53, 69, 0.15);
+      background: linear-gradient(135deg, rgba(220, 53, 69, 0.15), rgba(220, 53, 69, 0.25));
       color: var(--color-danger);
     }
+  }
+  
+  &:hover &__icon {
+    transform: scale(1.05);
   }
   
   &__value {
     font-size: $font-size-xl;
     font-weight: $font-weight-bold;
     color: var(--text-primary);
-    margin-bottom: $spacing-1;
+    margin-bottom: $spacing-2;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
     
     @include respond-to('md') {
       font-size: $font-size-2xl;
     }
+    
+    @include respond-to('lg') {
+      font-size: $font-size-3xl;
+    }
   }
   
   &__label {
-    font-size: $font-size-xs;
+    font-size: $font-size-sm;
     color: var(--text-muted);
+    font-weight: $font-weight-medium;
+    margin-bottom: $spacing-1;
     
     @include respond-to('md') {
-      font-size: $font-size-sm;
+      font-size: $font-size-base;
     }
   }
   
@@ -426,10 +537,14 @@
     font-size: $font-size-xs;
     color: var(--text-light);
     margin-top: $spacing-2;
-    display: none;
+    line-height: 1.4;
     
-    @include respond-to('md') {
-      display: block;
+    @include respond-below('md') {
+      display: none;
+    }
+    
+    @include respond-to('lg') {
+      font-size: $font-size-sm;
     }
   }
 }
@@ -523,25 +638,82 @@
 
 .subject-page {
   @include fade-in;
+  margin-top: $spacing-4;
+  
+  @include respond-below('sm') {
+    margin-top: $spacing-3;
+  }
   
   &__header {
     @include flex-between;
-    margin-bottom: $spacing-6;
+    margin-bottom: $spacing-8;
     flex-wrap: wrap;
-    gap: $spacing-4;
+    gap: $spacing-6;
+    padding-bottom: $spacing-6;
+    border-bottom: 1px solid var(--border-color-light);
     
-    h1 {
-      margin: 0;
-      font-size: $font-size-xl;
-      
-      @include respond-below('sm') {
-        font-size: $font-size-lg;
-      }
+    @include respond-below('md') {
+      margin-bottom: $spacing-6;
+      gap: $spacing-4;
+      padding-bottom: $spacing-4;
     }
     
     @include respond-below('sm') {
       margin-bottom: $spacing-4;
       gap: $spacing-3;
+      padding-bottom: $spacing-3;
+    }
+    
+    h1 {
+      margin: 0;
+      font-size: $font-size-2xl;
+      font-weight: $font-weight-bold;
+      color: var(--text-primary);
+      letter-spacing: -0.025em;
+      
+      @include respond-below('md') {
+        font-size: $font-size-xl;
+      }
+      
+      @include respond-below('sm') {
+        font-size: $font-size-lg;
+      }
+    }
+  }
+  
+  &__header-main {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2;
+    max-width: 100%;
+  }
+  
+  &__back {
+    margin-bottom: $spacing-4;
+    padding: $spacing-2 $spacing-3;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border-radius: $radius-md;
+    transition: all $transition-fast;
+    text-align: left;
+    width: fit-content;
+    
+    &:hover {
+      color: var(--color-primary);
+      background: rgba(var(--color-primary-rgb), 0.1);
+      transform: translateX(-2px);
+    }
+    
+    &:active {
+      transform: translateX(0);
+    }
+    
+    @include respond-below('sm') {
+      font-size: $font-size-sm;
+      padding: $spacing-2;
+      margin-bottom: $spacing-3;
     }
   }
   
@@ -550,7 +722,12 @@
     align-items: center;
     gap: $spacing-4;
     color: var(--text-muted);
-    font-size: $font-size-sm;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    
+    @include respond-below('md') {
+      font-size: $font-size-sm;
+    }
     
     @include respond-below('sm') {
       gap: $spacing-2;
@@ -559,14 +736,45 @@
     }
   }
   
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: $spacing-3;
+    flex-wrap: wrap;
+    
+    @include respond-below('sm') {
+      width: 100%;
+      justify-content: flex-start;
+      gap: $spacing-2;
+    }
+  }
+  
   &__tabs {
     display: flex;
     gap: $spacing-1;
-    margin-bottom: $spacing-6;
-    border-bottom: 2px solid var(--border-color);
+    margin-bottom: $spacing-8;
+    border-bottom: 2px solid var(--border-color-light);
     padding-bottom: 2px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    position: relative;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      background: var(--color-primary);
+      transition: all $transition-smooth;
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    
+    @include respond-below('md') {
+      margin-bottom: $spacing-6;
+    }
     
     @include respond-below('sm') {
       margin-bottom: $spacing-4;
@@ -574,17 +782,43 @@
   }
   
   &__tab {
-    padding: $spacing-3 $spacing-6;
-    font-size: $font-size-sm;
-    font-weight: $font-weight-medium;
+    padding: $spacing-4 $spacing-8;
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
     color: var(--text-muted);
     background: none;
     border: none;
     border-bottom: 2px solid transparent;
     margin-bottom: -4px;
     cursor: pointer;
-    transition: all $transition-fast;
+    transition: all $transition-smooth;
     white-space: nowrap;
+    position: relative;
+    border-radius: $radius-md $radius-md 0 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $spacing-2;
+    
+    // Ensure icons don't break to new line
+    svg, .icon {
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 2px;
+      background: transparent;
+      border-radius: $radius-md $radius-md 0 0;
+      transition: background $transition-fast;
+    }
+    
+    @include respond-below('md') {
+      padding: $spacing-3 $spacing-6;
+      font-size: $font-size-sm;
+    }
     
     @include respond-below('sm') {
       padding: $spacing-2 $spacing-4;
@@ -593,11 +827,17 @@
     
     &:hover {
       color: var(--color-primary);
+      
+      &::before {
+        background: rgba(var(--color-primary-rgb), 0.05);
+      }
     }
     
     &.active {
       color: var(--color-primary);
       border-bottom-color: var(--color-primary);
+      background: rgba(var(--color-primary-rgb), 0.05);
+      font-weight: $font-weight-bold;
     }
   }
   
@@ -1356,38 +1596,83 @@
 .auth-page {
   min-height: 100vh;
   @include flex-center;
-  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
-  padding: $spacing-4;
+  background: linear-gradient(135deg, 
+    var(--bg-secondary) 0%, 
+    var(--bg-tertiary) 50%, 
+    var(--bg-secondary) 100%);
+  padding: $spacing-6;
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 30%, rgba(var(--color-primary-rgb), 0.1), transparent 50%),
+                radial-gradient(circle at 70% 70%, rgba(var(--color-primary-rgb), 0.05), transparent 50%);
+    pointer-events: none;
+  }
   
   @include respond-below('sm') {
-    padding: $spacing-3;
+    padding: $spacing-4;
   }
 }
 
 .auth-card {
-  @include card($spacing-8);
+  @include card($spacing-10);
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
+  position: relative;
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 8px 16px rgba(0, 0, 0, 0.1);
+  
+  @include respond-below('md') {
+    max-width: 400px;
+    padding: $spacing-8;
+  }
   
   @include respond-below('sm') {
-    padding: $spacing-5;
+    padding: $spacing-6;
+    max-width: 100%;
+    margin: 0 $spacing-2;
   }
   
   &__logo {
     text-align: center;
-    margin-bottom: $spacing-8;
+    margin-bottom: $spacing-10;
+    
+    @include respond-below('md') {
+      margin-bottom: $spacing-8;
+    }
     
     @include respond-below('sm') {
       margin-bottom: $spacing-6;
     }
     
     .logo-icon {
-      width: 64px;
-      height: 64px;
-      background: var(--color-primary);
-      border-radius: $radius-lg;
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+      border-radius: $radius-xl;
       @include flex-center;
-      margin: 0 auto $spacing-4;
+      margin: 0 auto $spacing-5;
+      box-shadow: 0 8px 20px rgba(var(--color-primary-rgb), 0.3);
+      position: relative;
+      
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 2px;
+        border-radius: $radius-lg;
+        background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.1));
+        pointer-events: none;
+      }
+      
+      @include respond-below('md') {
+        width: 64px;
+        height: 64px;
+        margin-bottom: $spacing-4;
+      }
       
       @include respond-below('sm') {
         width: 56px;
@@ -1399,16 +1684,29 @@
         font-size: $font-size-2xl;
         color: white;
         font-weight: $font-weight-bold;
+        position: relative;
+        z-index: 1;
+        
+        @include respond-below('md') {
+          font-size: $font-size-xl;
+        }
         
         @include respond-below('sm') {
-          font-size: $font-size-xl;
+          font-size: $font-size-lg;
         }
       }
     }
     
     h1 {
-      font-size: $font-size-xl;
+      font-size: $font-size-2xl;
       margin: 0;
+      font-weight: $font-weight-bold;
+      color: var(--text-primary);
+      letter-spacing: -0.025em;
+      
+      @include respond-below('md') {
+        font-size: $font-size-xl;
+      }
       
       @include respond-below('sm') {
         font-size: $font-size-lg;
@@ -1416,9 +1714,14 @@
     }
     
     p {
-      font-size: $font-size-sm;
+      font-size: $font-size-base;
       color: var(--text-muted);
-      margin: $spacing-2 0 0;
+      margin: $spacing-3 0 0;
+      line-height: 1.5;
+      
+      @include respond-below('md') {
+        font-size: $font-size-sm;
+      }
       
       @include respond-below('sm') {
         font-size: $font-size-xs;
@@ -1428,8 +1731,13 @@
   
   &__tabs {
     display: flex;
-    margin-bottom: $spacing-6;
-    border-bottom: 2px solid var(--border-color);
+    margin-bottom: $spacing-8;
+    border-bottom: 2px solid var(--border-color-light);
+    position: relative;
+    
+    @include respond-below('md') {
+      margin-bottom: $spacing-6;
+    }
     
     @include respond-below('sm') {
       margin-bottom: $spacing-4;
@@ -1437,66 +1745,134 @@
     
     button {
       flex: 1;
-      padding: $spacing-3;
+      padding: $spacing-4 $spacing-3;
       background: none;
       border: none;
-      font-size: $font-size-sm;
-      font-weight: $font-weight-medium;
+      font-size: $font-size-base;
+      font-weight: $font-weight-semibold;
       color: var(--text-muted);
       cursor: pointer;
       border-bottom: 2px solid transparent;
       margin-bottom: -2px;
-      transition: all $transition-fast;
+      transition: all $transition-smooth;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: $spacing-2;
+      white-space: nowrap;
+      
+      // Ensure icons don't break to new line
+      svg, .icon {
+        flex-shrink: 0;
+        display: inline-block;
+      }
+      
+      @include respond-below('md') {
+        padding: $spacing-3;
+        font-size: $font-size-sm;
+      }
       
       @include respond-below('sm') {
         padding: $spacing-2;
         font-size: $font-size-xs;
+        font-weight: $font-weight-medium;
+      }
+      
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(var(--color-primary-rgb), 0.05);
+        opacity: 0;
+        transition: opacity $transition-fast;
       }
       
       &:hover {
         color: var(--color-primary);
+        
+        &::before {
+          opacity: 1;
+        }
       }
       
       &.active {
         color: var(--color-primary);
         border-bottom-color: var(--color-primary);
+        font-weight: $font-weight-bold;
+        
+        &::before {
+          opacity: 1;
+        }
       }
     }
   }
   
   &__form {
     .form-group {
-      margin-bottom: $spacing-4;
+      margin-bottom: $spacing-6;
+      
+      @include respond-below('md') {
+        margin-bottom: $spacing-5;
+      }
       
       @include respond-below('sm') {
-        margin-bottom: $spacing-3;
+        margin-bottom: $spacing-4;
       }
       
       label {
         display: flex;
         align-items: center;
-        gap: $spacing-2;
-        font-size: $font-size-sm;
-        font-weight: $font-weight-medium;
+        gap: $spacing-3;
+        font-size: $font-size-base;
+        font-weight: $font-weight-semibold;
         color: var(--text-secondary);
-        margin-bottom: $spacing-2;
+        margin-bottom: $spacing-3;
+        
+        @include respond-below('md') {
+          font-size: $font-size-sm;
+          gap: $spacing-2;
+        }
         
         @include respond-below('sm') {
           font-size: $font-size-xs;
+          margin-bottom: $spacing-2;
         }
         
         .input-icon {
-          font-size: $font-size-base;
+          font-size: $font-size-lg;
           opacity: 0.7;
+          color: var(--color-primary);
+          
+          @include respond-below('md') {
+            font-size: $font-size-base;
+          }
         }
       }
       
       input {
         @include input-base;
+        padding: $spacing-4 $spacing-4;
+        font-size: $font-size-base;
+        border: 2px solid var(--border-color);
+        transition: all $transition-smooth;
+        
+        &:focus {
+          border-color: var(--color-primary);
+          box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.1);
+          transform: translateY(-1px);
+        }
+        
+        @include respond-below('md') {
+          padding: $spacing-3;
+          font-size: $font-size-sm;
+        }
         
         @include respond-below('sm') {
           padding: $spacing-2 $spacing-3;
-          font-size: $font-size-sm;
         }
       }
       
@@ -1520,9 +1896,16 @@
           display: flex;
           align-items: center;
           justify-content: center;
+          border-radius: $radius-sm;
+          transition: all $transition-fast;
           
           &:hover {
-            color: var(--text-primary);
+            color: var(--color-primary);
+            background: rgba(var(--color-primary-rgb), 0.1);
+          }
+          
+          &:active {
+            transform: translateY(-50%) scale(0.95);
           }
         }
       }
@@ -1563,10 +1946,47 @@
     .submit-btn {
       @include button-primary;
       width: 100%;
-      padding: $spacing-4;
+      padding: $spacing-5;
+      font-size: $font-size-base;
+      font-weight: $font-weight-semibold;
+      border-radius: $radius-lg;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+      border: none;
+      transition: all $transition-smooth;
+      position: relative;
+      overflow: hidden;
+      
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left $transition-smooth;
+      }
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(var(--color-primary-rgb), 0.4);
+        
+        &::before {
+          left: 100%;
+        }
+      }
+      
+      &:active {
+        transform: translateY(0);
+      }
+      
+      @include respond-below('md') {
+        padding: $spacing-4;
+      }
       
       @include respond-below('sm') {
         padding: $spacing-3;
+        font-size: $font-size-sm;
       }
     }
   }
@@ -1574,12 +1994,29 @@
   // Switch between Sign In / Sign Up
   .auth-switch {
     text-align: center;
-    margin-top: $spacing-4;
+    margin-top: $spacing-8;
+    padding-top: $spacing-6;
+    border-top: 1px solid var(--border-color-light);
+    
+    @include respond-below('md') {
+      margin-top: $spacing-6;
+      padding-top: $spacing-4;
+    }
+    
+    @include respond-below('sm') {
+      margin-top: $spacing-4;
+      padding-top: $spacing-3;
+    }
     
     p {
       margin: 0;
-      font-size: $font-size-sm;
+      font-size: $font-size-base;
       color: var(--text-secondary);
+      line-height: 1.5;
+      
+      @include respond-below('md') {
+        font-size: $font-size-sm;
+      }
       
       @include respond-below('sm') {
         font-size: $font-size-xs;
@@ -1588,12 +2025,20 @@
     
     button {
       @include button-ghost;
-      padding: 0;
+      padding: $spacing-1 $spacing-2;
       color: var(--color-primary);
-      font-weight: $font-weight-semibold;
+      font-weight: $font-weight-bold;
+      border-radius: $radius-sm;
+      transition: all $transition-fast;
       
       &:hover {
-        text-decoration: underline;
+        background: rgba(var(--color-primary-rgb), 0.1);
+        text-decoration: none;
+        transform: translateY(-1px);
+      }
+      
+      &:active {
+        transform: translateY(0);
       }
     }
   }
@@ -1606,8 +2051,14 @@
 .modal-overlay {
   @include overlay;
   @include flex-center;
-  padding: $spacing-4;
+  padding: $spacing-6;
   @include fade-in;
+  backdrop-filter: blur(12px);
+  background: rgba(0, 0, 0, 0.6);
+  
+  @include respond-below('md') {
+    padding: $spacing-4;
+  }
   
   @include respond-below('sm') {
     padding: $spacing-3;
@@ -1615,38 +2066,60 @@
 }
 
 .modal {
-  @include card($spacing-6);
+  @include card($spacing-8);
   width: 100%;
-  max-width: 500px;
+  max-width: 520px;
   max-height: 90vh;
   overflow-y: auto;
   position: relative;
   @include slide-up;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25), 0 10px 20px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--border-color);
+  
+  @include respond-below('md') {
+    max-width: 480px;
+    padding: $spacing-6;
+  }
   
   @include respond-below('sm') {
     padding: $spacing-4;
     max-width: 100%;
     max-height: 85vh;
+    margin: 0 $spacing-2;
   }
   
   &__close {
     position: absolute;
-    top: $spacing-4;
-    right: $spacing-4;
+    top: $spacing-5;
+    right: $spacing-5;
     @include button-ghost;
     padding: $spacing-2;
-    font-size: $font-size-lg;
+    font-size: $font-size-xl;
     line-height: 1;
+    border-radius: $radius-full;
+    transition: all $transition-fast;
+    
+    &:hover {
+      background: rgba(var(--color-danger-rgb), 0.1);
+      color: var(--color-danger);
+      transform: scale(1.1);
+    }
     
     @include respond-below('sm') {
       top: $spacing-3;
       right: $spacing-3;
+      font-size: $font-size-lg;
     }
   }
   
   &__header {
-    margin-bottom: $spacing-6;
-    padding-right: $spacing-8;
+    margin-bottom: $spacing-8;
+    padding-right: $spacing-10;
+    
+    @include respond-below('md') {
+      margin-bottom: $spacing-6;
+      padding-right: $spacing-8;
+    }
     
     @include respond-below('sm') {
       margin-bottom: $spacing-4;
@@ -1655,16 +2128,25 @@
     
     h2 {
       margin: 0;
+      font-size: $font-size-xl;
+      font-weight: $font-weight-bold;
+      color: var(--text-primary);
+      letter-spacing: -0.025em;
       
-      @include respond-below('sm') {
+      @include respond-below('md') {
         font-size: $font-size-lg;
       }
     }
     
     p {
-      font-size: $font-size-sm;
+      font-size: $font-size-base;
       color: var(--text-muted);
-      margin: $spacing-2 0 0;
+      margin: $spacing-3 0 0;
+      line-height: 1.5;
+      
+      @include respond-below('md') {
+        font-size: $font-size-sm;
+      }
       
       @include respond-below('sm') {
         font-size: $font-size-xs;
@@ -1678,23 +2160,35 @@
   
   &__footer {
     display: flex;
-    gap: $spacing-3;
-    margin-top: $spacing-6;
+    gap: $spacing-4;
+    margin-top: $spacing-8;
     padding-top: $spacing-6;
-    border-top: 1px solid var(--border-color);
+    border-top: 1px solid var(--border-color-light);
+    
+    @include respond-below('md') {
+      gap: $spacing-3;
+      margin-top: $spacing-6;
+      padding-top: $spacing-4;
+    }
     
     @include respond-below('sm') {
       gap: $spacing-2;
       margin-top: $spacing-4;
       padding-top: $spacing-4;
-      flex-direction: column;
+      flex-direction: column-reverse;
     }
     
     &--right {
       justify-content: flex-end;
       
       @include respond-below('sm') {
-        flex-direction: column;
+        flex-direction: column-reverse;
+      }
+    }
+    
+    .btn {
+      @include respond-below('sm') {
+        width: 100%;
       }
     }
   }
@@ -1706,25 +2200,80 @@
 
 .btn {
   @include button-base;
+  font-weight: $font-weight-semibold;
+  transition: all $transition-smooth;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+  
+  // Ensure icons and text alignment
+  svg, .icon {
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width $transition-fast, height $transition-fast;
+  }
+  
+  &:active::before {
+    width: 300px;
+    height: 300px;
+  }
   
   &--primary {
     @include button-primary;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(var(--color-primary-rgb), 0.3);
+    }
   }
   
   &--secondary {
     @include button-secondary;
+    
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
   }
   
   &--outline {
     @include button-outline;
+    border-width: 2px;
+    
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(var(--color-primary-rgb), 0.2);
+    }
   }
   
   &--ghost {
     @include button-ghost;
+    
+    &:hover {
+      background: rgba(var(--text-primary-rgb), 0.1);
+    }
   }
   
   &--danger {
     @include button-danger;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(var(--color-danger-rgb), 0.3);
+    }
   }
   
   &--sm {
@@ -1887,16 +2436,30 @@
 
 .empty-state {
   text-align: center;
-  padding: $spacing-12;
+  padding: $spacing-16;
+  max-width: 480px;
+  margin: 0 auto;
+  
+  @include respond-below('md') {
+    padding: $spacing-12;
+    max-width: 400px;
+  }
   
   @include respond-below('sm') {
     padding: $spacing-8;
   }
   
   &__icon {
-    font-size: 64px;
+    font-size: 80px;
     color: var(--border-color);
-    margin-bottom: $spacing-6;
+    margin-bottom: $spacing-8;
+    opacity: 0.7;
+    transition: all $transition-smooth;
+    
+    @include respond-below('md') {
+      font-size: 64px;
+      margin-bottom: $spacing-6;
+    }
     
     @include respond-below('sm') {
       font-size: 48px;
@@ -1905,9 +2468,14 @@
   }
   
   &__title {
-    font-size: $font-size-lg;
+    font-size: $font-size-xl;
     color: var(--text-secondary);
-    margin-bottom: $spacing-2;
+    margin-bottom: $spacing-3;
+    font-weight: $font-weight-semibold;
+    
+    @include respond-below('md') {
+      font-size: $font-size-lg;
+    }
     
     @include respond-below('sm') {
       font-size: $font-size-base;
@@ -1916,12 +2484,23 @@
   
   &__description {
     color: var(--text-muted);
-    margin-bottom: $spacing-6;
+    margin-bottom: $spacing-8;
+    font-size: $font-size-base;
+    line-height: 1.6;
+    
+    @include respond-below('md') {
+      font-size: $font-size-sm;
+      margin-bottom: $spacing-6;
+    }
     
     @include respond-below('sm') {
-      font-size: $font-size-sm;
       margin-bottom: $spacing-4;
     }
+  }
+  
+  &:hover &__icon {
+    transform: scale(1.05);
+    opacity: 1;
   }
 }
 

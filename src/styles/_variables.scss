@@ -89,6 +89,8 @@ $shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
 $transition-fast: 150ms ease;
 $transition-base: 250ms ease;
 $transition-slow: 350ms ease;
+// Smooth transition alias used across components
+$transition-smooth: $transition-base;
 
 // Breakpoints
 $breakpoint-sm: 576px;

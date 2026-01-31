@@ -4,7 +4,12 @@
  */
 
 import { useMemo } from 'react';
+import { 
+  FiArrowLeft, FiBook, FiTarget, FiList, FiPieChart, 
+  FiCheck, FiX, FiEdit3, FiCalendar, FiClipboard 
+} from 'react-icons/fi';
 import ProgressBar from '../common/ProgressBar';
+import Button from '../common/Button';
 import { formatDate, getRelativeTime, groupByDate } from '../../utils/dateUtils';
 import { getAttendanceStatus } from '../../utils/attendanceCalculator';
 
@@ -44,19 +49,19 @@ function SubjectDetails({
     <div className="subject-details">
       {/* Header */}
       <div className="subject-page__header">
-        <div>
-          <button 
-            onClick={onBack} 
-            className="btn btn--ghost"
-            style={{ marginBottom: '0.5rem' }}
+        <div className="subject-page__header-main">
+          <Button 
+            variant="ghost" 
+            onClick={onBack}
+            className="subject-page__back"
           >
-            ← Back to Dashboard
-          </button>
+            <FiArrowLeft /> Back to Dashboard
+          </Button>
           <h1>{name}</h1>
           <div className="subject-page__meta">
-            <span>📚 Semester {semester}</span>
-            <span>🎯 Required: {required_percentage}%</span>
-            <span>📋 {class_types.join(', ')}</span>
+            <span><FiBook /> Semester {semester}</span>
+            <span><FiTarget /> Required: {required_percentage}%</span>
+            <span><FiList /> {class_types.join(', ')}</span>
           </div>
         </div>
       </div>
@@ -65,26 +70,26 @@ function SubjectDetails({
       <div className="dashboard__stats" style={{ marginBottom: '2rem' }}>
         <div className="stat-card">
           <div className={`stat-card__icon stat-card__icon--${status === 'good' ? 'success' : status === 'warning' ? 'warning' : 'danger'}`}>
-            📊
+            <FiPieChart />
           </div>
           <div className="stat-card__value">{stats.percentage.toFixed(1)}%</div>
           <div className="stat-card__label">Current Attendance</div>
         </div>
         
         <div className="stat-card">
-          <div className="stat-card__icon stat-card__icon--success">✓</div>
+          <div className="stat-card__icon stat-card__icon--success"><FiCheck /></div>
           <div className="stat-card__value">{stats.attended}</div>
           <div className="stat-card__label">Classes Attended</div>
         </div>
         
         <div className="stat-card">
-          <div className="stat-card__icon stat-card__icon--danger">✕</div>
+          <div className="stat-card__icon stat-card__icon--danger"><FiX /></div>
           <div className="stat-card__value">{stats.total - stats.attended}</div>
           <div className="stat-card__label">Classes Missed</div>
         </div>
         
         <div className="stat-card">
-          <div className="stat-card__icon stat-card__icon--primary">📝</div>
+          <div className="stat-card__icon stat-card__icon--primary"><FiEdit3 /></div>
           <div className="stat-card__value">{recordsWithNotes.length}</div>
           <div className="stat-card__label">Notes Added</div>
         </div>
@@ -111,7 +116,7 @@ function SubjectDetails({
       {/* Notes Timeline */}
       {recordsWithNotes.length > 0 && (
         <div className="dashboard__timeline">
-          <h3>📝 Notes Timeline</h3>
+          <h3><FiEdit3 /> Notes Timeline</h3>
           <div className="timeline">
             {recordsWithNotes.map(record => (
               <div 
@@ -124,7 +129,7 @@ function SubjectDetails({
                 <div className="timeline__content">
                   <div className="subject">{record.class_type}</div>
                   <div className="type">
-                    {record.is_present ? '✓ Present' : '✕ Absent'}
+                    {record.is_present ? <><FiCheck /> Present</> : <><FiX /> Absent</>}
                   </div>
                   <div className="notes">{record.notes}</div>
                 </div>
@@ -136,7 +141,7 @@ function SubjectDetails({
 
       {/* All Records by Date */}
       <div className="dashboard__timeline" style={{ marginTop: '2rem' }}>
-        <h3>📅 Attendance History</h3>
+        <h3><FiCalendar /> Attendance History</h3>
         {Object.keys(groupedRecords).length > 0 ? (
           <div className="timeline">
             {Object.entries(groupedRecords).slice(0, 20).map(([date, dayRecords]) => (
@@ -159,7 +164,7 @@ function SubjectDetails({
                       <span style={{ 
                         color: record.is_present ? 'var(--color-success)' : 'var(--color-danger)'
                       }}>
-                        {record.is_present ? '✓ Present' : '✕ Absent'}
+                        {record.is_present ? <><FiCheck /> Present</> : <><FiX /> Absent</>}
                       </span>
                     </div>
                   ))}
@@ -169,7 +174,7 @@ function SubjectDetails({
           </div>
         ) : (
           <div className="empty-state">
-            <div className="empty-state__icon">📋</div>
+            <div className="empty-state__icon"><FiClipboard /></div>
             <div className="empty-state__title">No Records Yet</div>
             <div className="empty-state__description">
               Start marking attendance to see history here.

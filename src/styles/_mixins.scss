@@ -88,6 +88,12 @@
   cursor: pointer;
   transition: all $transition-fast;
   text-decoration: none;
+  white-space: nowrap;
+  
+  // Ensure icons and text stay on the same line
+  svg, .icon {
+    flex-shrink: 0;
+  }
   
   &:disabled {
     opacity: 0.6;

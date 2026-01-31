@@ -180,7 +180,7 @@ function SubjectPage() {
       {/* Header */}
       <header className="header">
         <div className="header__logo">
-          <div className="logo-icon"><FiBook /></div>
+          <div className="logo-icon"><img src="/image.png" alt="Logo" /></div>
           <h1>Attendance Tracker</h1>
         </div>
         
@@ -213,11 +213,11 @@ function SubjectPage() {
         <div className="subject-page">
           {/* Header */}
           <div className="subject-page__header">
-            <div>
+            <div className="subject-page__header-main">
               <Button 
                 variant="ghost" 
                 onClick={() => navigate('/')}
-                style={{ marginBottom: '0.5rem' }}
+                className="subject-page__back"
               >
                 <FiArrowLeft /> Back to Dashboard
               </Button>
