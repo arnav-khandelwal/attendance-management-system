@@ -66,6 +66,29 @@
   @include respond-to('sm') {
     padding: $spacing-3 $spacing-5;
   }
+
+  &__menu-btn {
+    display: none;
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    padding: $spacing-1;
+    margin-right: $spacing-2;
+    align-items: center;
+    justify-content: center;
+    border-radius: $radius-sm;
+    transition: background-color $transition-fast;
+
+    &:hover {
+      background-color: var(--bg-hover);
+    }
+    
+    @include respond-below('lg') {
+      display: flex;
+    }
+  }
   
   &__logo {
     display: flex;
@@ -184,6 +207,22 @@
 // Sidebar Styles
 // ==============================================
 
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 340;
+  
+  @include respond-below('lg') {
+    display: block;
+  }
+}
+
 .sidebar {
   display: none;
   width: 280px;
@@ -200,6 +239,79 @@
   @include respond-to('xl') {
     width: 300px;
     padding: $spacing-8 $spacing-6;
+  }
+
+  @include respond-below('lg') {
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: -280px;
+    height: 100vh;
+    z-index: 350;
+    transition: left $transition-base;
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
+    
+    &.sidebar--open {
+      left: 0;
+    }
+  }
+
+  &__mobile-header {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: $spacing-5;
+    padding-bottom: $spacing-4;
+    border-bottom: 1px solid var(--border-color);
+    
+    @include respond-below('lg') {
+      display: flex;
+    }
+  }
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+    font-weight: $font-weight-semibold;
+    color: var(--color-primary);
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: $radius-md;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  &__close-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: $spacing-1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: $radius-sm;
+    transition: background-color $transition-fast;
+
+    &:hover {
+      background-color: var(--bg-hover);
+    }
+  }
+
+  &__section {
+    padding-bottom: $spacing-4;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: $spacing-4;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-3;
   }
   
   &__nav {
@@ -234,21 +346,20 @@
     }
   }
   
-  &__semester-filter {
-    margin-top: auto;
-    padding-top: $spacing-4;
-    border-top: 1px solid var(--border-color);
-    
+  &__semester-filter,
+  &__default-dashboard {
     label {
       display: block;
       font-size: $font-size-sm;
       color: var(--text-muted);
       margin-bottom: $spacing-2;
+      font-weight: $font-weight-medium;
     }
     
     select {
       @include input-base;
       font-size: $font-size-sm;
+      width: 100%;
     }
   }
   

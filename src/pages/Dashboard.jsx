@@ -3,11 +3,11 @@
  * Main dashboard showing all subjects and overall stats
  */
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   FiBook, FiPieChart, FiCheck, FiAlertTriangle, 
-  FiPlus, FiLogOut, FiTrendingUp
+  FiPlus, FiLogOut, FiTrendingUp, FiMenu, FiX
 } from 'react-icons/fi';
 import useAuth from '../hooks/useAuth';
 import useTheme from '../hooks/useTheme';
@@ -16,9 +16,9 @@ import SubjectCard from '../components/subjects/SubjectCard';
 import SubjectForm from '../components/subjects/SubjectForm';
 import Modal, { ConfirmModal } from '../components/common/Modal';
 import Button from '../components/common/Button';
-import ProgressBar from '../components/common/ProgressBar';
-import { formatDate, getRelativeTime, getSemesterOptions } from '../utils/dateUtils';
+import { getSemesterOptions } from '../utils/dateUtils';
 import { getAttendanceStatus, getLowAttendanceSubjects } from '../utils/attendanceCalculator';
+import { getCookie, setCookie } from '../utils/cookieUtils';
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -27,16 +27,29 @@ function Dashboard() {
   
   const {
     subjects,
-    stats,
     loading,
     error,
     selectedSemester,
     setSelectedSemester,
     addSubject,
     editSubject,
-    removeSubject,
-    refresh
+    removeSubject
   } = useAttendance();
+  
+  // Sidebar state
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  
+  // Default semester state from cookie
+  const [defaultSemester, setDefaultSemester] = useState(() => {
+    return getCookie('default_semester') || 'all';
+  });
+
+  const handleDefaultSemesterChange = (e) => {
+    const value = e.target.value;
+    setDefaultSemester(value);
+    setCookie('default_semester', value);
+    setSelectedSemester(value === 'all' ? null : Number(value));
+  };
   
   // Modal states
   const [showAddModal, setShowAddModal] = useState(false);
@@ -48,6 +61,7 @@ function Dashboard() {
   const lowAttendanceSubjects = getLowAttendanceSubjects(subjects);
 
   const handleSubjectClick = (id) => {
+    setIsSidebarOpen(false);
     navigate(`/subject/${id}`);
   };
 
@@ -108,6 +122,14 @@ function Dashboard() {
       {/* Header */}
       <header className="header">
         <div className="header__logo">
+          <button 
+            type="button" 
+            className="header__menu-btn" 
+            onClick={() => setIsSidebarOpen(true)}
+            aria-label="Open menu"
+          >
+            <FiMenu />
+          </button>
           <div className="logo-icon"><img src="/image.png" alt="Logo" /></div>
           <h1>Attendance Tracker</h1>
         </div>
@@ -140,8 +162,64 @@ function Dashboard() {
       </header>
       
       <div className="app-layout">
+        {/* Sidebar Backdrop for Mobile */}
+        {isSidebarOpen && (
+          <div 
+            className="sidebar-backdrop" 
+            onClick={() => setIsSidebarOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
         {/* Sidebar */}
-        <aside className="sidebar">
+        <aside className={`sidebar ${isSidebarOpen ? 'sidebar--open' : ''}`}>
+          {/* Mobile Header */}
+          <div className="sidebar__mobile-header">
+            <div className="sidebar__logo">
+              <div className="logo-icon"><img src="/image.png" alt="Logo" /></div>
+              <span>Attendance Tracker</span>
+            </div>
+            <button 
+              type="button" 
+              className="sidebar__close-btn" 
+              onClick={() => setIsSidebarOpen(false)}
+              aria-label="Close menu"
+            >
+              <FiX />
+            </button>
+          </div>
+
+          {/* Semester Filter & Preferences */}
+          <div className="sidebar__section">
+            <div className="sidebar__semester-filter">
+              <label htmlFor="semester-filter-select">Filter by Semester</label>
+              <select
+                id="semester-filter-select"
+                value={selectedSemester || ''}
+                onChange={(e) => setSelectedSemester(e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">All Semesters</option>
+                {semesterOptions.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </div>
+            
+            <div className="sidebar__default-dashboard">
+              <label htmlFor="default-dashboard-select">Default Dashboard</label>
+              <select
+                id="default-dashboard-select"
+                value={defaultSemester}
+                onChange={handleDefaultSemesterChange}
+              >
+                <option value="all">All Semesters</option>
+                {semesterOptions.map(opt => (
+                  <option key={opt.value} value={opt.value.toString()}>{opt.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
           <nav className="sidebar__nav">
             <a href="#" className="sidebar__link active">
               <span className="icon"><FiTrendingUp /></span>
@@ -168,20 +246,6 @@ function Dashboard() {
               </div>
             </div>
           )}
-          
-          {/* Semester Filter */}
-          <div className="sidebar__semester-filter">
-            <label>Filter by Semester</label>
-            <select
-              value={selectedSemester || ''}
-              onChange={(e) => setSelectedSemester(e.target.value ? Number(e.target.value) : null)}
-            >
-              <option value="">All Semesters</option>
-              {semesterOptions.map(opt => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
-          </div>
         </aside>
         
         {/* Main Content */}

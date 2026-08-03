@@ -5,7 +5,6 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import {
-  getSubjects,
   getSubjectsWithStats,
   getAttendance,
   getSubjectAttendance,
@@ -20,6 +19,7 @@ import {
   downloadCSV
 } from '../services/attendanceService';
 import { calculateStreaks, calculateByClassType } from '../utils/attendanceCalculator';
+import { getCookie } from '../utils/cookieUtils';
 
 export function useAttendance(subjectId = null) {
   const [subjects, setSubjects] = useState([]);
@@ -27,7 +27,12 @@ export function useAttendance(subjectId = null) {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [selectedSemester, setSelectedSemester] = useState(null);
+  const [selectedSemester, setSelectedSemester] = useState(() => {
+    if (subjectId) return null;
+    const saved = getCookie('default_semester');
+    if (saved === 'all' || !saved) return null;
+    return Number(saved);
+  });
 
   /**
    * Fetch all subjects with stats
@@ -248,7 +253,7 @@ export function useAttendance(subjectId = null) {
   // Initial data fetch
   useEffect(() => {
     refresh();
-  }, [selectedSemester, subjectId]);
+  }, [selectedSemester, subjectId, refresh]);
 
   return {
     // Data
